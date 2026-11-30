@@ -77,6 +77,14 @@ def parse(raw):
     if grand != subtotal_sum: fail("grand total does not equal sum of region subtotals")
     gcol = dict(zip(names, grand))
     checks = {"WHEAT": gcol["WHEAT"], "CORN": gcol["YELLOW"]+gcol["WHITE"], "SOYBEANS": gcol["SOYBEANS"]}
+    # Grain shipped for storage in Canada (St Lawrence Seaway) is listed under the table as
+    # "TOTAL SHIPMENTS TO CANADA*", left out of the table TOTAL, but counted in the summary row.
+    cm = re.search(r"SHIPMENTS TO CANADA\*\s*\n\s*" + r"\s+".join([r"([\d,]+)"]*ncol), body)
+    if cm:
+        cvals = [num(v) for v in cm.groups()]
+        if sum(cvals[:-1]) != cvals[-1]: fail("Canada storage shipments row total mismatch")
+        ccol = dict(zip(names, cvals))
+        checks["WHEAT"] += ccol["WHEAT"]; checks["CORN"] += ccol["YELLOW"]+ccol["WHITE"]; checks["SOYBEANS"] += ccol["SOYBEANS"]
     for g in GRAINS:
         if checks[g] != summary[g]["week"]:
             fail(f"{g}: destination table total {checks[g]:,} != summary {summary[g]['week']:,}")
