@@ -70,7 +70,10 @@ def parse(raw):
             grand = vals; break
         region_sum = [a+b for a, b in zip(region_sum, vals)]
         col = dict(zip(names, vals))
-        if sum(vals[:-1]) != vals[-1]: fail(f"row total mismatch for {name}")
+        # USDA's row TOTALS can include grains with no column in this table (e.g. 100 MT
+        # sunflower to Mexico, 12/3/26). Use USDA's stated total; just note the gap (Jack, 12/7/26).
+        if sum(vals[:-1]) != vals[-1]:
+            print(f"NOTE: {name} row total {vals[-1]:,} != column sum {sum(vals[:-1]):,} (using USDA total)")
         for g, v in (("WHEAT", col["WHEAT"]), ("CORN", col["YELLOW"]+col["WHITE"]), ("SOYBEANS", col["SOYBEANS"])):
             if v: dest[g][name] = dest[g].get(name, 0) + v
     if grand is None: fail("country table TOTAL row not found")
