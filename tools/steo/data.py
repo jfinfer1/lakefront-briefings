@@ -27,7 +27,8 @@ def main(pdf, state, out):
     pv = json.load(open(prevs[-1]))
     y = int(ed.split()[1])
     s = {k: {"last": ann[k][y - 1], "cur": ann[k][y], "next": ann[k][y + 1], "prev_cur": pv["annual"][k][str(y)]} for k in ROWS}
-    res = {"edition": ed, "prev_edition": pv["edition"], "year": y, "series": s}
+    res = {"edition": ed, "prev_edition": pv["edition"], "year": y, "series": s,
+           "quarterly": {"first_year": y0, "brent": vals["brent"]["q"], "wti": vals["wti"]["q"]}}
     os.makedirs(out, exist_ok=True); json.dump(res, open(os.path.join(out, "data.json"), "w"), indent=1)
     f2 = lambda v: f"{v:.2f}"
     lines = [f"\U0001F6E2️ #Brent: ${f2(s['brent']['cur'])}/bbl (prev ${f2(s['brent']['prev_cur'])})",
