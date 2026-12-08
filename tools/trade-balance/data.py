@@ -18,8 +18,10 @@ SOCIAL = ["Crude Oil", "Soybeans", "Natural Gas"]
 EMAIL = ["Gold", "Corn", "Soybeans", "Crude Oil", "Natural Gas"]
 num = lambda x: float(x.replace(",", ""))
 
-def sgn(v):  # Jack's style: +$2.0B / ▼$1.1B
-    return f"+${v:.1f}B" if round(v, 1) >= 0 else f"▼${abs(v):.1f}B"
+def sgn(v):  # Jack's style: +$2.0B / ▼$1.1B; rounds-to-zero -> $0.0B (no "+$-0.0B")
+    r = round(v, 1)
+    if r == 0: return "$0.0B"
+    return f"+${r:.1f}B" if r > 0 else f"▼${abs(r):.1f}B"
 
 def main(pdf, out):
     t = subprocess.run(["pdftotext", "-layout", pdf, "-"], capture_output=True, text=True, check=True).stdout
@@ -46,7 +48,7 @@ def main(pdf, out):
         items.append({"row": row, "label": label, "emoji": emo, "name": name, "cur_m": cur, "prior_m": pri, "chg_b": round(d / 1000, 1)})
     items.sort(key=lambda x: -(x["cur_m"] - x["prior_m"]))
     def f(n): return next(x for x in items if x["name"] == n)
-    dchg = deficit - prior
+    dchg = chg if direction == "up" else -chg  # use the release's stated change (unrounded basis), not deficit - prior
     d = {"release_date": datetime.datetime.strptime(rel, "%B %d, %Y").date().isoformat(), "month": f"{month} {year}",
          "deficit_b": deficit, "prior_deficit_b": prior, "deficit_chg_b": round(dchg, 1),
          "exports_b": float(exm[1]), "exports_chg_b": float(exm[2]) * (1 if exm[3] == "more" else -1),
