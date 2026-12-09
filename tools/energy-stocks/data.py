@@ -4,7 +4,7 @@
 Usage: python3 data.py PSW01_XLS PSW09_XLS OUT_DIR [WEEK_ENDING]
 Files are the WPSR release workbooks (fetch through Make; they update at release time,
 the dnav history files lag by hours):
-  https://ir.eia.gov/wpsr/psw01.xls  stocks: WCESTUS1 crude excl SPR, WGTSTUS1 gasoline,
+  https://ir.eia.gov/wpsr/psw01.2.xlsx (was psw01.xls before 12/9/2026; .xls and .xlsx both read)  stocks: WCESTUS1 crude excl SPR, WGTSTUS1 gasoline,
                                      WDISTUS1 distillate, WD0ST_NUS_1 ULSD (0-15 ppm)
   https://ir.eia.gov/wpsr/psw09.xls  WPULEUS3 refinery utilization (weekly, not 4-wk avg)
 Values match Table 1 of the release (checked against Jack's 9/25 post).
@@ -14,7 +14,26 @@ Writes data.json, social.txt, numbers.txt.
 import datetime, json, os, sys
 import xlrd
 
+def load_xlsx(p, key):
+    # EIA moved psw01 to psw01.2.xlsx (12/9/2026); same sheet layout as the old .xls
+    import openpyxl
+    wb = openpyxl.load_workbook(p, read_only=True, data_only=True)
+    for ws in wb.worksheets[1:]:
+        rows = list(ws.iter_rows(values_only=True))
+        h = list(rows[1])
+        if key in h and str(rows[2][h.index(key)]).startswith("Weekly U.S."):
+            c = h.index(key); break
+    else: sys.exit(f"VALIDATION FAILED: {key} not in {p}")
+    out = {}
+    for r in rows[3:]:
+        d, v = r[0], r[c]
+        if v is None or v == "" or d is None: continue
+        d = d.date() if isinstance(d, datetime.datetime) else datetime.date.fromisoformat(str(d)[:10])
+        out[d] = float(v)
+    return out
+
 def load(p, key):
+    if p.lower().endswith(".xlsx"): return load_xlsx(p, key)
     b = xlrd.open_workbook(p)
     for sh in b.sheets()[1:]:
         h = sh.row_values(1)
