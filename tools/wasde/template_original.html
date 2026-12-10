@@ -35,8 +35,11 @@
   /* Body */
   .body { flex: 1; display: flex; flex-direction: column; padding: 14px 5px 0 0; }
 
-  .titles { display: flex; height: 70px; align-items: center; }
-  .titles .half { width: 50%; text-align: center; font-size: 50px; font-weight: 700; }
+  /* Titles share the grid's columns so each is centered over its four columns; shifted down toward the headers (Jack, 12/10/2026) */
+  .titles { display: grid; grid-template-columns: 135px repeat(8, 1fr); column-gap: 17px; padding-right: 5px; height: 70px; align-items: center; position: relative; top: 100px; }
+  .titles .half { text-align: center; font-size: 50px; font-weight: 700; white-space: nowrap; }
+  .titles .half.corn { grid-column: 2 / 6; }
+  .titles .half.soy { grid-column: 6 / 10; }
   .titles .corn { color: var(--corn-title); }
   .titles .soy { color: var(--soy-title); }
 
