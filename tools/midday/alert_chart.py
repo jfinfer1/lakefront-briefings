@@ -29,7 +29,7 @@ col = G if up else R
 t1 = hdr.text(0.04, 0.26, f"{last:,.{dec}f}", color="white", ha="left", va="center", fontsize=19, fontweight="bold")
 hdr.text(0.04 + 0.012 * len(f"{last:,.{dec}f}") + 0.02, 0.26, f" {chg:+,.{dec}f} ({pct:+.2f}%) ", color="white", ha="left", va="center", fontsize=15, fontweight="bold",
          bbox=dict(boxstyle="round,pad=0.35", fc=col, ec=col))
-ax = fig.add_axes([0.06, 0.13, 0.86, 0.62])
+ax = fig.add_axes([0.06, 0.155, 0.86, 0.60])
 tz = ZoneInfo("America/Chicago")
 for i, (t, o, h, l, c) in enumerate(bars):
     cc = G if c >= o else R
@@ -48,7 +48,10 @@ for s in ["right", "bottom"]: ax.spines[s].set_color("#ccd")
 ax.grid(axis="y", color="#eef0f4"); ax.set_xlim(-1, len(bars) + 1)
 lo = min(min(b[3] for b in bars), prev); hi = max(max(b[2] for b in bars), prev); pad = (hi - lo) * 0.08
 ax.set_ylim(lo - pad, hi + pad)
-now = datetime.datetime.fromtimestamp(bars[-1][0] / 1000, tz)
-fig.text(0.06, 0.035, f"15-minute bars, {now.strftime('%b %-d, %Y')} · as of {now.strftime('%-I:%M %p')} CT", fontsize=10, color="#6b7280")
-fig.text(0.92, 0.035, "lakefrontfutures.com/briefing", fontsize=10, color=NAVY, ha="right", fontweight="bold")
+step = (bars[1][0] - bars[0][0]) // 60000 if len(bars) > 1 else 15
+now = datetime.datetime.fromtimestamp((bars[-1][0] + step * 60000) / 1000, tz)
+ft = fig.add_axes([0, 0, 1, 0.065]); ft.axis("off"); ft.set_xlim(0, 1); ft.set_ylim(0, 1)
+ft.add_patch(plt.Rectangle((0, 0), 1, 1, color=NAVY))
+ft.text(0.04, 0.5, d.get("footer_left") or f"{step}-minute bars · {now.strftime('%b %-d, %Y')} · as of {now.strftime('%-I:%M %p')} CT", color="white", fontsize=10.5, va="center")
+ft.text(0.96, 0.5, "lakefrontfutures.com/briefing", color="white", fontsize=10.5, va="center", ha="right")
 fig.savefig(out, dpi=200); print(out)
