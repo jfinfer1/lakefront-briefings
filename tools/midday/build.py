@@ -5,7 +5,7 @@ and OUT_DIR/midday-<date>.txt (social text: core markets + biggest movers). Prin
 import json, os, html, argparse, datetime, subprocess, base64
 here = os.path.dirname(os.path.abspath(__file__))
 ap = argparse.ArgumentParser(); ap.add_argument("data"); ap.add_argument("out")
-ap.add_argument("--note", default=""); ap.add_argument("--time", default="11:30 AM CT")
+ap.add_argument("--note", default=""); ap.add_argument("--title", default="MID-DAY MARKET UPDATE"); ap.add_argument("--caption", default="Lakefront Mid-Day Market Update"); ap.add_argument("--cur", default="Current"); ap.add_argument("--time", default="11:30 AM CT")
 a = ap.parse_args()
 raw = json.load(open(a.data)); raw = json.loads(raw) if isinstance(raw, str) else raw
 m = raw["markets"]; date = raw["date"]
@@ -38,7 +38,7 @@ for k, (name, dec, al) in SPEC.items():
     op = float(v["open"]) if v.get("open") not in (None, "") else None
     if dec == "b32": ls, cs, os_ = b32(last), b32(chg, True), (b32(round(op * 64) / 64) if op is not None else "")
     else: ls, cs, os_ = f"{last:,.{dec}f}", f"{chg:+,.{dec}f}", (f"{op:,.{dec}f}" if op is not None else "")
-    rows[k] = dict(label=f"{mon} {name}".strip(), short=name, last=ls, open=os_, chg=cs, pct=pct, up=pct >= 0, alert=abs(pct) >= al)
+    rows[k] = dict(label=f"{mon} {name}".strip(), short=name, last=ls, open=os_, chg=cs, pct=pct, up=pct >= 0, alert=abs(pct) >= 5)
 dt = datetime.date.fromisoformat(date); tm = a.time
 # text
 L = [f"Lakefront Midday Update | {dt.strftime('%a %-m/%-d')}, {tm}", ""]
@@ -54,7 +54,9 @@ if movers:
 if a.note: L += [a.note, ""]
 L.append("lakefrontfutures.com/briefing")
 os.makedirs(a.out, exist_ok=True)
-txt = os.path.join(a.out, f"midday-{date}.txt"); open(txt, "w").write("\n".join(L).strip() + "\n")
+stem = os.path.join(a.out, f"{a.title.lower().replace(' ', '-')}-{date}")
+txt = stem + ".txt"; open(txt, "w").write(a.caption + "\n")
+open(stem + "-full.txt", "w").write("\n".join(L).strip() + "\n")
 # graphic
 fonts = open(os.path.join(here, "..", "steo", "fonts.css")).read()
 logo = base64.b64encode(open(os.path.join(here, "..", "steo", "logo_white.png"), "rb").read()).decode()
@@ -68,24 +70,24 @@ def col_html(groups):
             rr += (f'<div class="row"><div class="lbl">{html.escape(r["label"])}</div><div class="op">{r["open"]}</div><div class="px">{r["last"]}</div>'
                    f'<div class="ch" style="color:{c}">{ar} {r["pct"]:+.2f}%</div></div>')
         n = sum(1 for k in ks if k in rows)
-        s += f'<div class="card" style="flex:{n + 1.3}"><div class="ct"><span>{g}</span><span class="h">Open</span><span class="h">Current</span><span class="h">Chg</span></div>{rr}</div>'
+        s += f'<div class="card" style="flex:{n + 1.3}"><div class="ct"><span>{g}</span><span class="h">Open</span><span class="h">{html.escape(a.cur)}</span><span class="h">Chg</span></div>{rr}</div>'
     return s
 page = f"""<!doctype html><html><head><meta charset="utf-8"><style>{fonts}
 *{{box-sizing:border-box}}body{{margin:0;width:1080px;height:1350px;font-family:Montserrat,Arial,sans-serif;background:#f4f5f9;color:#1b1f2a;position:relative}}
 .hd{{height:140px;background:#1f2a5e;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 36px;color:#fff}}
 .dt{{display:flex;flex-direction:column;font-size:16px;line-height:1.35;color:#d6dbeb}}.dt b{{color:#fff;font-size:18px;letter-spacing:2px}}
-.tt{{font-size:40px;letter-spacing:4px;font-weight:800;text-align:center}}.lg{{text-align:right}}.lg img{{height:58px}}
+.tt{{font-size:32px;letter-spacing:3px;font-weight:800;text-align:center;padding:0 16px}}.lg{{text-align:right}}.lg img{{height:58px}}
 .cols{{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px 22px;height:{1350-140-46}px}}.col{{display:flex;flex-direction:column;gap:12px}}
 .card{{background:#fff;border:1px solid #e3e5e9;border-radius:6px;padding:10px 14px 4px;display:flex;flex-direction:column}}
 .ct{{display:grid;grid-template-columns:1.5fr 1fr 1fr .85fr;font-size:14px;font-weight:800;letter-spacing:2px;color:#1f2a5e;text-transform:uppercase;border-bottom:2px solid #1f2a5e;padding-bottom:6px;margin-bottom:2px}}.ct .h{{font-size:11px;letter-spacing:1px;color:#8a90a0;text-align:right;align-self:end}}
 .row{{display:grid;grid-template-columns:1.5fr 1fr 1fr .85fr;align-items:center;padding:4px 0;flex:1;border-bottom:1px solid #eef0f4;font-size:18px}}.op{{text-align:right;color:#6b7280;font-weight:600}}
 .row:last-child{{border-bottom:0}}.lbl{{font-weight:600;white-space:nowrap}}.px{{font-weight:800;text-align:right}}.ch{{font-weight:700;text-align:right;font-size:16px}}
 .ft{{position:absolute;bottom:0;left:0;right:0;height:46px;background:#1f2a5e;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 40px;font-size:14px}}
-</style></head><body><div class="hd"><div class="dt"><b>{dt.strftime('%A').upper()}</b><span>{dt.strftime('%B %-d, %Y')}</span><span>{tm}</span></div><div class="tt">MIDDAY UPDATE</div><div class="lg"><img src="data:image/png;base64,{logo}"></div></div>
+</style></head><body><div class="hd"><div class="dt"><b>{dt.strftime('%A').upper()}</b><span>{dt.strftime('%B %-d, %Y')}</span><span>{tm}</span></div><div class="tt">{html.escape(a.title)}</div><div class="lg"><img src="data:image/png;base64,{logo}"></div></div>
 <div class="cols"><div class="col">{col_html(COLS[0])}</div><div class="col">{col_html(COLS[1])}</div></div>
 <div class="ft"><span>Futures prices as of {tm} · Chg vs prior settlement</span><span>lakefrontfutures.com/briefing</span></div></body></html>"""
-hp = os.path.join(a.out, f"midday-{date}.html"); open(hp, "w").write(page)
-png = os.path.join(a.out, f"midday-{date}.png")
+hp = stem + ".html"; open(hp, "w").write(page)
+png = stem + ".png"
 js = f"""const {{chromium}}=require('playwright');(async()=>{{const b=await chromium.launch();const p=await b.newPage({{viewport:{{width:1080,height:1350}},deviceScaleFactor:2}});
 await p.goto('file://{hp}');await p.waitForTimeout(400);await p.screenshot({{path:'{png}'}});await b.close();}})();"""
 subprocess.run(["node", "-e", js], check=True)
