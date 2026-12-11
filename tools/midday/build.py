@@ -1,71 +1,91 @@
 #!/usr/bin/env python3
 """build.py DATA_JSON OUT_DIR [--note "one sentence read"] [--time "11:30 AM CT"]
-Writes OUT_DIR/midday-<date>.png (1200x675 @2x) and OUT_DIR/midday-<date>.txt (social text).
-Prints moves past the alert thresholds (for the alert feature)."""
-import json, sys, os, html, argparse, datetime, subprocess
+Midday Update: OUT_DIR/midday-<date>.png (1080x1350 @2x, 4:5 for Instagram, fine on X/LinkedIn/FB)
+and OUT_DIR/midday-<date>.txt (social text: core markets + biggest movers). Prints ALERT lines past thresholds."""
+import json, os, html, argparse, datetime, subprocess, base64
 here = os.path.dirname(os.path.abspath(__file__))
 ap = argparse.ArgumentParser(); ap.add_argument("data"); ap.add_argument("out")
-ap.add_argument("--note", default=""); ap.add_argument("--time", default="")
+ap.add_argument("--note", default=""); ap.add_argument("--time", default="11:30 AM CT")
 a = ap.parse_args()
 raw = json.load(open(a.data)); raw = json.loads(raw) if isinstance(raw, str) else raw
 m = raw["markets"]; date = raw["date"]
-ORDER = [("Grains", "🌽", ["corn", "beans", "wheat"]), ("Livestock", "🐄", ["lc", "fc", "hogs"]),
-         ("Energy", "🛢️", ["crude", "ng"]), ("Indices", "📈", ["es", "nq"])]
-DEC = {"corn": 2, "beans": 2, "wheat": 2, "lc": 3, "fc": 3, "hogs": 3, "crude": 2, "ng": 3, "es": 2, "nq": 2}
-ALERT = {"corn": 3, "beans": 3, "wheat": 3, "lc": 2.5, "fc": 2.5, "hogs": 2.5, "crude": 4, "ng": 7, "es": 2, "nq": 2}
-SHORT = {"es": "E-mini S&P", "nq": "E-mini Nasdaq"}
+# key: (label, decimals or 'b32' for bond 32nds, alert %)
+SPEC = {"corn": ("Corn", 2, 3), "beans": ("Soybeans", 2, 3), "wheat": ("Wheat", 2, 3), "meal": ("Soybean Meal", 2, 3),
+        "soyoil": ("Soybean Oil", 2, 3), "oats": ("Oats", 2, 4), "rice": ("Rough Rice", 3, 4),
+        "lc": ("Live Cattle", 3, 2.5), "fc": ("Feeder Cattle", 3, 2.5), "hogs": ("Lean Hogs", 3, 2.5),
+        "crude": ("Crude Oil", 2, 4), "ng": ("Natural Gas", 3, 7), "rbob": ("RBOB Gasoline", 4, 4), "ho": ("Heating Oil", 4, 4), "eth": ("Ethanol", 3, 5),
+        "gold": ("Gold", 1, 2), "silver": ("Silver", 3, 4), "copper": ("Copper", 4, 3), "plat": ("Platinum", 1, 4), "pall": ("Palladium", 1, 5),
+        "cocoa": ("Cocoa", 0, 5), "coffee": ("Coffee", 2, 5), "sugar": ("Sugar No.11", 2, 4), "cotton": ("Cotton", 2, 4), "oj": ("Orange Juice", 2, 6),
+        "es": ("E-mini S&P", 2, 2), "ym": ("E-mini Dow", 0, 2), "nq": ("E-mini Nasdaq", 2, 2),
+        "zb": ("30-Yr T-Bond", "b32", 1.5), "zn": ("10-Yr T-Note", "b32", 1), "zf": ("5-Yr T-Note", "b32", 0.75)}
+COLS = [[("Grains", ["corn", "beans", "wheat", "meal", "soyoil", "oats", "rice"]), ("Livestock", ["lc", "fc", "hogs"]),
+         ("Softs", ["cocoa", "coffee", "sugar", "cotton", "oj"])],
+        [("Energy", ["crude", "ng", "rbob", "ho", "eth"]), ("Metals", ["gold", "silver", "copper", "plat", "pall"]),
+         ("Indices", ["es", "ym", "nq"]), ("Rates", ["zb", "zn", "zf"])]]
+TEXT = [("🌽 Grains", ["corn", "beans", "wheat"]), ("🐄 Livestock", ["lc", "fc", "hogs"]),
+        ("🛢️ Energy", ["crude", "ng"]), ("📈 Indices", ["es", "nq"])]
+def b32(x, sign=False):
+    s = "-" if x < 0 else ("+" if sign else ""); x = abs(x); w = int(x); f = (x - w) * 32
+    return f"{s}{w}-{f:04.1f}".replace(".0", "") if f % 1 else f"{s}{w}-{int(round(f)):02d}"
 rows = {}
-for k, v in m.items():
-    if v.get("last") is None or v.get("pct") is None: continue
+for k, (name, dec, al) in SPEC.items():
+    v = m.get(k, {})
+    if v.get("last") in (None, "") or v.get("pct") is None: continue
     last = float(v["last"]); pct = float(v["pct"]); chg = last - last / (1 + pct / 100)
-    mon = (v.get("month") or "").split(" ")[0]
-    d = DEC[k]; label = f"{mon} {SHORT.get(k, v['name'])}".strip()
-    rows[k] = dict(label=label, last=f"{last:,.{d}f}", chg=f"{chg:+,.{d}f}", pct=f"{pct:+.2f}%", up=pct >= 0, pctv=pct)
-missing = [k for _, _, ks in ORDER for k in ks if k not in rows]
-dt = datetime.date.fromisoformat(date); dstr = dt.strftime("%a %-m/%-d")
-tm = a.time or "11:30 AM CT"
+    mon = (v.get("month") or "").split(" ")[0] if (v.get("month") or "")[:1].isalpha() and not (v.get("month") or "").startswith("HTTP") else ""
+    if dec == "b32": ls, cs = b32(last), b32(chg, True)
+    else: ls, cs = f"{last:,.{dec}f}", f"{chg:+,.{dec}f}"
+    rows[k] = dict(label=f"{mon} {name}".strip(), short=name, last=ls, chg=cs, pct=pct, up=pct >= 0, alert=abs(pct) >= al)
+dt = datetime.date.fromisoformat(date); tm = a.time
 # text
-lines = [f"Lakefront Midday Update | {dstr}, {tm}", ""]
-for g, emo, ks in ORDER:
-    lines.append(f"{emo} {g}")
+L = [f"Lakefront Midday Update | {dt.strftime('%a %-m/%-d')}, {tm}", ""]
+for g, ks in TEXT:
+    L.append(g)
     for k in ks:
-        if k in rows: r = rows[k]; lines.append(f"{r['label']} {r['last']} ({r['chg']}, {r['pct']})")
-    lines.append("")
-if a.note: lines += [a.note, ""]
-lines.append("lakefrontfutures.com/briefing")
+        if k in rows: r = rows[k]; L.append(f"{r['label']} {r['last']} ({r['chg']}, {r['pct']:+.2f}%)")
+    L.append("")
+core = {k for _, ks in TEXT for k in ks}
+movers = sorted([k for k in rows if k not in core], key=lambda k: -abs(rows[k]["pct"]))[:3]
+if movers:
+    L.append("⚡ Other big movers"); L += [f"{rows[k]['label']} {rows[k]['pct']:+.2f}%" for k in movers]; L.append("")
+if a.note: L += [a.note, ""]
+L.append("lakefrontfutures.com/briefing")
 os.makedirs(a.out, exist_ok=True)
-txt = os.path.join(a.out, f"midday-{date}.txt"); open(txt, "w").write("\n".join(lines).strip() + "\n")
+txt = os.path.join(a.out, f"midday-{date}.txt"); open(txt, "w").write("\n".join(L).strip() + "\n")
 # graphic
 fonts = open(os.path.join(here, "..", "steo", "fonts.css")).read()
-import base64
 logo = base64.b64encode(open(os.path.join(here, "..", "steo", "logo_white.png"), "rb").read()).decode()
-cards = ""
-for g, emo, ks in ORDER:
-    rr = ""
-    for k in ks:
-        if k not in rows: continue
-        r = rows[k]; col = "#1f8a4c" if r["up"] else "#c0392b"; arr = "▲" if r["up"] else "▼"
-        rr += (f'<div class="row"><div class="lbl">{html.escape(r["label"])}</div><div class="px">{r["last"]}</div>'
-               f'<div class="ch" style="color:{col}">{arr} {r["chg"]} <span>({r["pct"]})</span></div></div>')
-    cards += f'<div class="card"><div class="ct">{g}</div>{rr}</div>'
+def col_html(groups):
+    s = ""
+    for g, ks in groups:
+        rr = ""
+        for k in ks:
+            if k not in rows: continue
+            r = rows[k]; c = "#1f8a4c" if r["up"] else "#c0392b"; ar = "▲" if r["up"] else "▼"
+            rr += (f'<div class="row"><div class="lbl">{html.escape(r["label"])}</div><div class="px">{r["last"]}</div>'
+                   f'<div class="ch" style="color:{c}">{ar} {r["pct"]:+.2f}%</div></div>')
+        s += f'<div class="card"><div class="ct">{g}</div>{rr}</div>'
+    return s
 page = f"""<!doctype html><html><head><meta charset="utf-8"><style>{fonts}
-*{{box-sizing:border-box}}body{{margin:0;width:1200px;height:675px;font-family:Montserrat,Arial,sans-serif;background:#f4f5f9;color:#1b1f2a}}
-.hd{{height:118px;background:#1f2a5e;display:flex;align-items:center;justify-content:space-between;padding:0 44px}}
-.hd img{{height:62px}}.tt{{text-align:right;color:#fff}}.tt b{{display:block;font-size:34px;letter-spacing:3px;font-weight:800}}.tt span{{font-size:17px;color:#e8a33d;font-weight:700;letter-spacing:1px}}
-.grid{{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;padding:26px 44px 0}}
-.card{{background:#fff;border:1px solid #e3e5e9;border-radius:6px;padding:16px 22px 10px;height:222px}}
-.ct{{font-size:15px;font-weight:800;letter-spacing:2px;color:#1f2a5e;text-transform:uppercase;border-bottom:2px solid #e8a33d;padding-bottom:8px;margin-bottom:6px}}
-.row{{display:grid;grid-template-columns:1.25fr .8fr 1.25fr;align-items:center;padding:9px 0;border-bottom:1px solid #eef0f4;font-size:19px}}
-.row:last-child{{border-bottom:0}}.lbl{{font-weight:600}}.px{{font-weight:800;text-align:right;padding-right:14px}}.ch{{font-weight:700;text-align:right}}.ch span{{font-weight:600;font-size:16px}}
-.ft{{position:absolute;bottom:0;left:0;right:0;height:40px;background:#1f2a5e;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 44px;font-size:13px}}
+*{{box-sizing:border-box}}body{{margin:0;width:1080px;height:1350px;font-family:Montserrat,Arial,sans-serif;background:#f4f5f9;color:#1b1f2a;position:relative}}
+.hd{{height:150px;background:#1f2a5e;display:flex;align-items:center;justify-content:space-between;padding:0 40px}}
+.hd img{{height:66px}}.tt{{text-align:right;color:#fff}}.tt b{{display:block;font-size:38px;letter-spacing:3px;font-weight:800}}.tt span{{font-size:16px;color:#e8a33d;font-weight:700;letter-spacing:1px}}
+.cols{{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:26px 28px 0}}.col{{display:flex;flex-direction:column;gap:20px}}
+.card{{background:#fff;border:1px solid #e3e5e9;border-radius:6px;padding:10px 16px 4px}}
+.ct{{font-size:15px;font-weight:800;letter-spacing:2px;color:#1f2a5e;text-transform:uppercase;border-bottom:2px solid #e8a33d;padding-bottom:6px;margin-bottom:2px}}
+.row{{display:grid;grid-template-columns:1.55fr 1fr .85fr;align-items:center;padding:13px 0;border-bottom:1px solid #eef0f4;font-size:20px}}
+.row:last-child{{border-bottom:0}}.lbl{{font-weight:600;white-space:nowrap}}.px{{font-weight:800;text-align:right;padding-right:10px}}.ch{{font-weight:700;text-align:right;font-size:18px}}
+.ft{{position:absolute;bottom:0;left:0;right:0;height:46px;background:#1f2a5e;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 40px;font-size:14px}}
 </style></head><body><div class="hd"><img src="data:image/png;base64,{logo}"><div class="tt"><b>MIDDAY UPDATE</b><span>{dt.strftime('%A, %B %-d, %Y').upper()} · {tm}</span></div></div>
-<div class="grid">{cards}</div><div class="ft"><span>Futures prices as of {tm}</span><span>lakefrontfutures.com/briefing</span></div></body></html>"""
+<div class="cols"><div class="col">{col_html(COLS[0])}</div><div class="col">{col_html(COLS[1])}</div></div>
+<div class="ft"><span>Futures prices as of {tm} · change on the day</span><span>lakefrontfutures.com/briefing</span></div></body></html>"""
 hp = os.path.join(a.out, f"midday-{date}.html"); open(hp, "w").write(page)
 png = os.path.join(a.out, f"midday-{date}.png")
-js = f"""const {{chromium}}=require('playwright');(async()=>{{const b=await chromium.launch();const p=await b.newPage({{viewport:{{width:1200,height:675}},deviceScaleFactor:2}});
+js = f"""const {{chromium}}=require('playwright');(async()=>{{const b=await chromium.launch();const p=await b.newPage({{viewport:{{width:1080,height:1350}},deviceScaleFactor:2}});
 await p.goto('file://{hp}');await p.waitForTimeout(400);await p.screenshot({{path:'{png}'}});await b.close();}})();"""
 subprocess.run(["node", "-e", js], check=True)
 print(txt); print(png)
-if missing: print("MISSING:", ",".join(missing))
+miss = [k for k in SPEC if k not in rows]
+if miss: print("MISSING (no trade data today, left off):", ",".join(miss))
 for k, r in rows.items():
-    if abs(r["pctv"]) >= ALERT[k]: print(f"ALERT: {r['label']} {r['pct']}")
+    if r["alert"]: print(f"ALERT: {r['label']} {r['pct']:+.2f}%")
