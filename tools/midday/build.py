@@ -17,11 +17,13 @@ SPEC = {"corn": ("Corn", 2, 3), "beans": ("Soybeans", 2, 3), "wheat": ("Wheat", 
         "gold": ("Gold", 1, 2), "silver": ("Silver", 3, 4), "copper": ("Copper", 4, 3), "plat": ("Platinum", 1, 4), "pall": ("Palladium", 1, 5),
         "cocoa": ("Cocoa", 0, 5), "coffee": ("Coffee", 2, 5), "sugar": ("Sugar No.11", 2, 4), "cotton": ("Cotton", 2, 4), "oj": ("Orange Juice", 2, 6),
         "es": ("E-mini S&P", 2, 2), "ym": ("E-mini Dow", 0, 2), "nq": ("E-mini Nasdaq", 2, 2),
+        "dx": ("US Dollar Index", 3, 1.5), "eur": ("Euro FX", 5, 1.5), "gbp": ("British Pound", 4, 1.5),
+        "btc": ("Bitcoin", 0, 6), "ethc": ("Ethereum", 2, 8),
         "zb": ("30-Yr T-Bond", "b32", 1.5), "zn": ("10-Yr T-Note", "b32", 1), "zf": ("5-Yr T-Note", "b32", 0.75)}
 COLS = [[("Grains", ["corn", "beans", "wheat", "meal", "soyoil", "oats", "rice"]), ("Livestock", ["lc", "fc", "hogs"]),
-         ("Softs", ["cocoa", "coffee", "sugar", "cotton", "oj"])],
+         ("Softs", ["cocoa", "coffee", "sugar", "cotton", "oj"]), ("Currencies", ["dx", "eur", "gbp"])],
         [("Energy", ["crude", "ng", "rbob", "ho", "eth"]), ("Metals", ["gold", "silver", "copper", "plat", "pall"]),
-         ("Indices", ["es", "ym", "nq"]), ("Rates", ["zb", "zn", "zf"])]]
+         ("Indices", ["es", "ym", "nq"]), ("Rates", ["zb", "zn", "zf"]), ("Crypto", ["btc", "ethc"])]]
 TEXT = [("🌽 Grains", ["corn", "beans", "wheat"]), ("🐄 Livestock", ["lc", "fc", "hogs"]),
         ("🛢️ Energy", ["crude", "ng"]), ("📈 Indices", ["es", "nq"])]
 def b32(x, sign=False):
@@ -70,10 +72,10 @@ page = f"""<!doctype html><html><head><meta charset="utf-8"><style>{fonts}
 *{{box-sizing:border-box}}body{{margin:0;width:1080px;height:1350px;font-family:Montserrat,Arial,sans-serif;background:#f4f5f9;color:#1b1f2a;position:relative}}
 .hd{{height:150px;background:#1f2a5e;display:flex;align-items:center;justify-content:space-between;padding:0 40px}}
 .hd img{{height:66px}}.tt{{text-align:right;color:#fff}}.tt b{{display:block;font-size:38px;letter-spacing:3px;font-weight:800}}.tt span{{font-size:16px;color:#e8a33d;font-weight:700;letter-spacing:1px}}
-.cols{{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:26px 28px 0}}.col{{display:flex;flex-direction:column;gap:20px}}
+.cols{{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:18px 28px 0}}.col{{display:flex;flex-direction:column;gap:12px}}
 .card{{background:#fff;border:1px solid #e3e5e9;border-radius:6px;padding:10px 16px 4px}}
-.ct{{font-size:15px;font-weight:800;letter-spacing:2px;color:#1f2a5e;text-transform:uppercase;border-bottom:2px solid #e8a33d;padding-bottom:6px;margin-bottom:2px}}
-.row{{display:grid;grid-template-columns:1.55fr 1fr .85fr;align-items:center;padding:13px 0;border-bottom:1px solid #eef0f4;font-size:20px}}
+.ct{{font-size:14px;font-weight:800;letter-spacing:2px;color:#1f2a5e;text-transform:uppercase;border-bottom:2px solid #e8a33d;padding-bottom:6px;margin-bottom:2px}}
+.row{{display:grid;grid-template-columns:1.55fr 1fr .85fr;align-items:center;padding:10px 0;border-bottom:1px solid #eef0f4;font-size:19px}}
 .row:last-child{{border-bottom:0}}.lbl{{font-weight:600;white-space:nowrap}}.px{{font-weight:800;text-align:right;padding-right:10px}}.ch{{font-weight:700;text-align:right;font-size:18px}}
 .ft{{position:absolute;bottom:0;left:0;right:0;height:46px;background:#1f2a5e;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 40px;font-size:14px}}
 </style></head><body><div class="hd"><img src="data:image/png;base64,{logo}"><div class="tt"><b>MIDDAY UPDATE</b><span>{dt.strftime('%A, %B %-d, %Y').upper()} · {tm}</span></div></div>
