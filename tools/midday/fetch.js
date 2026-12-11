@@ -12,7 +12,7 @@ const today=new Date().toLocaleDateString('en-CA',{timeZone:'America/Chicago'});
 const out={fetched_at:new Date().toISOString(),date:today,markets:{}};
 await Promise.all(Object.entries(M).map(async([k,[id,page]])=>{const r={};try{
  const j=await (await fetch(`https://api.investing.com/api/financialdata/historical/${id}?start-date=${today}&end-date=${today}&time-frame=Daily&add-missing-rows=false`,{headers:{'domain-id':'www'}})).json();
- const d=j.data&&j.data[0]; if(d){r.last=d.last_closeRaw;r.pct=d.change_precentRaw;}
+ const d=j.data&&j.data[0]; if(d){r.last=d.last_closeRaw;r.open=d.last_openRaw;r.pct=d.change_precentRaw;}
  if(page){const t=new DOMParser().parseFromString(await (await fetch(page)).text(),'text/html').body.textContent;r.month=(t.match(/Month([A-Z][a-z]{2} \d{2})/)||[])[1]||null;}
 }catch(e){r.error=String(e).slice(0,80)} out.markets[k]=r;}));
 JSON.stringify(out)

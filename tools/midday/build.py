@@ -13,11 +13,11 @@ m = raw["markets"]; date = raw["date"]
 SPEC = {"corn": ("Corn", 2, 3), "beans": ("Soybeans", 2, 3), "wheat": ("Wheat", 2, 3), "meal": ("Soybean Meal", 2, 3),
         "soyoil": ("Soybean Oil", 2, 3), "oats": ("Oats", 2, 4), "rice": ("Rough Rice", 3, 4),
         "lc": ("Live Cattle", 3, 2.5), "fc": ("Feeder Cattle", 3, 2.5), "hogs": ("Lean Hogs", 3, 2.5),
-        "crude": ("Crude Oil", 2, 4), "ng": ("Natural Gas", 3, 7), "rbob": ("RBOB Gasoline", 4, 4), "ho": ("Heating Oil", 4, 4), "eth": ("Ethanol", 3, 5),
+        "crude": ("Crude Oil", 2, 4), "ng": ("Natural Gas", 3, 7), "rbob": ("RBOB Gas", 4, 4), "ho": ("Heating Oil", 4, 4), "eth": ("Ethanol", 3, 5),
         "gold": ("Gold", 1, 2), "silver": ("Silver", 3, 4), "copper": ("Copper", 4, 3), "plat": ("Platinum", 1, 4), "pall": ("Palladium", 1, 5),
-        "cocoa": ("Cocoa", 0, 5), "coffee": ("Coffee", 2, 5), "sugar": ("Sugar No.11", 2, 4), "cotton": ("Cotton", 2, 4), "oj": ("Orange Juice", 2, 6),
+        "cocoa": ("Cocoa", 0, 5), "coffee": ("Coffee", 2, 5), "sugar": ("Sugar #11", 2, 4), "cotton": ("Cotton", 2, 4), "oj": ("Orange Juice", 2, 6),
         "es": ("E-mini S&P", 2, 2), "ym": ("E-mini Dow", 0, 2), "nq": ("E-mini Nasdaq", 2, 2),
-        "dx": ("US Dollar Index", 3, 1.5), "eur": ("Euro FX", 5, 1.5), "gbp": ("British Pound", 4, 1.5),
+        "dx": ("Dollar Index", 3, 1.5), "eur": ("Euro FX", 5, 1.5), "gbp": ("British Pound", 4, 1.5),
         "btc": ("Bitcoin", 0, 6), "ethc": ("Ethereum", 2, 8),
         "zb": ("30-Yr T-Bond", "b32", 1.5), "zn": ("10-Yr T-Note", "b32", 1), "zf": ("5-Yr T-Note", "b32", 0.75)}
 COLS = [[("Grains", ["corn", "beans", "wheat", "meal", "soyoil", "oats", "rice"]), ("Livestock", ["lc", "fc", "hogs"]),
@@ -35,9 +35,10 @@ for k, (name, dec, al) in SPEC.items():
     if v.get("last") in (None, "") or v.get("pct") is None: continue
     last = float(v["last"]); pct = float(v["pct"]); chg = last - last / (1 + pct / 100)
     mon = (v.get("month") or "").split(" ")[0] if (v.get("month") or "")[:1].isalpha() and not (v.get("month") or "").startswith("HTTP") else ""
-    if dec == "b32": ls, cs = b32(last), b32(chg, True)
-    else: ls, cs = f"{last:,.{dec}f}", f"{chg:+,.{dec}f}"
-    rows[k] = dict(label=f"{mon} {name}".strip(), short=name, last=ls, chg=cs, pct=pct, up=pct >= 0, alert=abs(pct) >= al)
+    op = float(v["open"]) if v.get("open") not in (None, "") else None
+    if dec == "b32": ls, cs, os_ = b32(last), b32(chg, True), (b32(round(op * 64) / 64) if op is not None else "")
+    else: ls, cs, os_ = f"{last:,.{dec}f}", f"{chg:+,.{dec}f}", (f"{op:,.{dec}f}" if op is not None else "")
+    rows[k] = dict(label=f"{mon} {name}".strip(), short=name, last=ls, open=os_, chg=cs, pct=pct, up=pct >= 0, alert=abs(pct) >= al)
 dt = datetime.date.fromisoformat(date); tm = a.time
 # text
 L = [f"Lakefront Midday Update | {dt.strftime('%a %-m/%-d')}, {tm}", ""]
@@ -64,23 +65,23 @@ def col_html(groups):
         for k in ks:
             if k not in rows: continue
             r = rows[k]; c = "#1f8a4c" if r["up"] else "#c0392b"; ar = "▲" if r["up"] else "▼"
-            rr += (f'<div class="row"><div class="lbl">{html.escape(r["label"])}</div><div class="px">{r["last"]}</div>'
+            rr += (f'<div class="row"><div class="lbl">{html.escape(r["label"])}</div><div class="op">{r["open"]}</div><div class="px">{r["last"]}</div>'
                    f'<div class="ch" style="color:{c}">{ar} {r["pct"]:+.2f}%</div></div>')
-        s += f'<div class="card"><div class="ct">{g}</div>{rr}</div>'
+        s += f'<div class="card"><div class="ct"><span>{g}</span><span class="h">Open</span><span class="h">Current</span><span class="h">Chg</span></div>{rr}</div>'
     return s
 page = f"""<!doctype html><html><head><meta charset="utf-8"><style>{fonts}
 *{{box-sizing:border-box}}body{{margin:0;width:1080px;height:1350px;font-family:Montserrat,Arial,sans-serif;background:#f4f5f9;color:#1b1f2a;position:relative}}
 .hd{{height:150px;background:#1f2a5e;display:flex;align-items:center;justify-content:space-between;padding:0 40px}}
 .hd img{{height:66px}}.tt{{text-align:right;color:#fff}}.tt b{{display:block;font-size:38px;letter-spacing:3px;font-weight:800}}.tt span{{font-size:16px;color:#e8a33d;font-weight:700;letter-spacing:1px}}
-.cols{{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:18px 28px 0}}.col{{display:flex;flex-direction:column;gap:12px}}
-.card{{background:#fff;border:1px solid #e3e5e9;border-radius:6px;padding:10px 16px 4px}}
-.ct{{font-size:14px;font-weight:800;letter-spacing:2px;color:#1f2a5e;text-transform:uppercase;border-bottom:2px solid #e8a33d;padding-bottom:6px;margin-bottom:2px}}
-.row{{display:grid;grid-template-columns:1.55fr 1fr .85fr;align-items:center;padding:10px 0;border-bottom:1px solid #eef0f4;font-size:19px}}
-.row:last-child{{border-bottom:0}}.lbl{{font-weight:600;white-space:nowrap}}.px{{font-weight:800;text-align:right;padding-right:10px}}.ch{{font-weight:700;text-align:right;font-size:18px}}
+.cols{{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:18px 22px 0}}.col{{display:flex;flex-direction:column;gap:12px}}
+.card{{background:#fff;border:1px solid #e3e5e9;border-radius:6px;padding:10px 14px 4px}}
+.ct{{display:grid;grid-template-columns:1.5fr 1fr 1fr .85fr;font-size:14px;font-weight:800;letter-spacing:2px;color:#1f2a5e;text-transform:uppercase;border-bottom:2px solid #e8a33d;padding-bottom:6px;margin-bottom:2px}}.ct .h{{font-size:11px;letter-spacing:1px;color:#8a90a0;text-align:right;align-self:end}}
+.row{{display:grid;grid-template-columns:1.5fr 1fr 1fr .85fr;align-items:center;padding:10px 0;border-bottom:1px solid #eef0f4;font-size:17px}}.op{{text-align:right;color:#6b7280;font-weight:600}}
+.row:last-child{{border-bottom:0}}.lbl{{font-weight:600;white-space:nowrap}}.px{{font-weight:800;text-align:right}}.ch{{font-weight:700;text-align:right;font-size:16px}}
 .ft{{position:absolute;bottom:0;left:0;right:0;height:46px;background:#1f2a5e;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 40px;font-size:14px}}
 </style></head><body><div class="hd"><img src="data:image/png;base64,{logo}"><div class="tt"><b>MIDDAY UPDATE</b><span>{dt.strftime('%A, %B %-d, %Y').upper()} · {tm}</span></div></div>
 <div class="cols"><div class="col">{col_html(COLS[0])}</div><div class="col">{col_html(COLS[1])}</div></div>
-<div class="ft"><span>Futures prices as of {tm} · change on the day</span><span>lakefrontfutures.com/briefing</span></div></body></html>"""
+<div class="ft"><span>Futures prices as of {tm} · Chg vs prior settlement</span><span>lakefrontfutures.com/briefing</span></div></body></html>"""
 hp = os.path.join(a.out, f"midday-{date}.html"); open(hp, "w").write(page)
 png = os.path.join(a.out, f"midday-{date}.png")
 js = f"""const {{chromium}}=require('playwright');(async()=>{{const b=await chromium.launch();const p=await b.newPage({{viewport:{{width:1080,height:1350}},deviceScaleFactor:2}});
