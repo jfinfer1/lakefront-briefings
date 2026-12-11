@@ -23,10 +23,12 @@ fig = plt.figure(figsize=(12, 6.75), dpi=200); fig.patch.set_facecolor("white")
 hdr = fig.add_axes([0, 0.80, 1, 0.20]); hdr.set_facecolor(NAVY); hdr.axis("off"); hdr.set_xlim(0, 1); hdr.set_ylim(0, 1)
 hdr.add_patch(plt.Rectangle((0, 0), 1, 1, color=NAVY))
 img = plt.imread(os.path.join(here, "..", "steo", "logo_white.png"))
-hdr.add_artist(AnnotationBbox(OffsetImage(img, zoom=0.24), (0.15, 0.5), frameon=False))
-hdr.text(0.965, 0.62, d["name"].upper(), color="white", ha="right", va="center", fontsize=24, fontweight="bold")
+hdr.add_artist(AnnotationBbox(OffsetImage(img, zoom=0.24), (0.85, 0.5), frameon=False))
+hdr.text(0.04, 0.64, d["name"].upper(), color="white", ha="left", va="center", fontsize=24, fontweight="bold")
 col = G if up else R
-hdr.text(0.965, 0.25, f"{last:,.{dec}f}   {chg:+,.{dec}f} ({pct:+.2f}%)", color=GOLD, ha="right", va="center", fontsize=17, fontweight="bold")
+t1 = hdr.text(0.04, 0.26, f"{last:,.{dec}f}", color="white", ha="left", va="center", fontsize=19, fontweight="bold")
+hdr.text(0.04 + 0.012 * len(f"{last:,.{dec}f}") + 0.02, 0.26, f" {chg:+,.{dec}f} ({pct:+.2f}%) ", color="white", ha="left", va="center", fontsize=15, fontweight="bold",
+         bbox=dict(boxstyle="round,pad=0.35", fc=col, ec=col))
 ax = fig.add_axes([0.06, 0.13, 0.86, 0.62])
 tz = ZoneInfo("America/Chicago")
 for i, (t, o, h, l, c) in enumerate(bars):
@@ -34,7 +36,7 @@ for i, (t, o, h, l, c) in enumerate(bars):
     ax.plot([i, i], [l, h], color=cc, lw=1)
     ax.add_patch(plt.Rectangle((i - 0.32, min(o, c)), 0.64, max(abs(c - o), (h - l) * 0.02 + 1e-9), color=cc))
 ax.axhline(prev, color="#8a90a0", lw=1, ls=(0, (4, 3)))
-ax.text(len(bars) - 1, prev, f"Prev close {prev:,.{dec}f}", color="#6b7280", fontsize=10, va="bottom", ha="right")
+ax.text(0, prev, f" Prev close {prev:,.{dec}f} ", color="#4b5563", fontsize=10, va="center", ha="left", bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#c9ced8"), zorder=5)
 ax.axhline(last, color=col, lw=1, ls=":")
 ax.annotate(f"{last:,.{dec}f}", xy=(len(bars) - 0.5, last), xytext=(6, 0), textcoords="offset points", va="center",
             fontsize=11, color="white", fontweight="bold", bbox=dict(boxstyle="round,pad=0.3", fc=col, ec=col), annotation_clip=False)
