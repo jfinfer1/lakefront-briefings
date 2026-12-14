@@ -55,7 +55,7 @@ L = [f"Lakefront Midday Update | {dt.strftime('%a %-m/%-d')}, {tm}", ""]
 for g, ks in TEXT:
     L.append(g)
     for k in ks:
-        if k in rows: r = rows[k]; L.append(f"{r['label']} {r['last']} ({r['chg']}, {r['pct']:+.2f}%)")
+        if k in rows: r = rows[k]; L.append(f"{r['label']} {r['last']} (UNCH)" if round(r['pct'], 2) == 0 else f"{r['label']} {r['last']} ({r['chg']}, {r['pct']:+.2f}%)")
     L.append("")
 core = {k for _, ks in TEXT for k in ks}
 movers = sorted([k for k in rows if k not in core], key=lambda k: -abs(rows[k]["pct"]))[:3]
@@ -77,8 +77,10 @@ def col_html(groups):
         for k in ks:
             if k not in rows: continue
             r = rows[k]; c = "#1f8a4c" if r["up"] else "#c0392b"; ar = "▲" if r["up"] else "▼"
+            chg_txt = "UNCH" if round(r["pct"], 2) == 0 else f'{ar} {r["pct"]:+.2f}%'
+            if chg_txt == "UNCH": c = "#6b7280"
             rr += (f'<div class="row"><div class="lbl">{html.escape(r["label"])}</div><div class="op">{r["open"]}</div><div class="px">{r["last"]}</div>'
-                   f'<div class="ch" style="color:{c}">{ar} {r["pct"]:+.2f}%</div></div>')
+                   f'<div class="ch" style="color:{c}">{chg_txt}</div></div>')
         n = sum(1 for k in ks if k in rows)
         s += f'<div class="card" style="flex:{n + 1.3}"><div class="ct"><span>{g}</span><span class="h">Open</span><span class="h">{html.escape(a.cur)}</span><span class="h">Chg</span></div>{rr}</div>'
     return s
