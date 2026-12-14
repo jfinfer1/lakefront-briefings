@@ -41,10 +41,10 @@ rows = {}
 for k, (name, dec, al) in SPEC.items():
     v = m.get(k, {})
     if v.get("last") in (None, "") or v.get("pct") is None: continue
-    rawlast = float(v["last"]); pct = float(v["pct"]); prev = snap(k, rawlast / (1 + pct / 100))
-    last = snap(k, rawlast); chg = last - prev; pct = chg / prev * 100 if prev else pct
+    rawlast = float(v["last"]); last = snap(k, rawlast)
+    if v.get("open") in (None, ""): continue
+    op = snap(k, float(v["open"])); chg = last - op; pct = chg / op * 100 if op else 0  # change vs today's open (Jack 12/14)
     mon = (v.get("month") or "").split(" ")[0] if (v.get("month") or "")[:1].isalpha() and not (v.get("month") or "").startswith("HTTP") else ""
-    op = snap(k, float(v["open"])) if v.get("open") not in (None, "") else None
     if dec == "b32": ls, cs, os_ = b32(last), b32(chg, True), (b32(round(op * 64) / 64) if op is not None else "")
     elif dec == "c8": ls, cs, os_ = c8(last), c8(chg, True), (c8(op) if op is not None else "")
     else: ls, cs, os_ = f"{last:,.{dec}f}", f"{chg:+,.{dec}f}", (f"{op:,.{dec}f}" if op is not None else "")
@@ -96,7 +96,7 @@ page = f"""<!doctype html><html><head><meta charset="utf-8"><style>{fonts}
 .ft{{position:absolute;bottom:0;left:0;right:0;height:46px;background:#1f2a5e;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 40px;font-size:14px}}
 </style></head><body><div class="hd"><div class="dt"><b>{dt.strftime('%A').upper()}</b><span>{dt.strftime('%B %-d, %Y')}</span><span>{tm}</span></div><div class="tt">{html.escape(a.title)}</div><div class="lg"><img src="data:image/png;base64,{logo}"></div></div>
 <div class="cols"><div class="col">{col_html(COLS[0])}</div><div class="col">{col_html(COLS[1])}</div></div>
-<div class="dc">Trading futures involves risk of loss and is not suitable for all investors.</div><div class="ft"><span>Futures prices as of {tm} · Chg vs prior settlement</span><span>lakefrontfutures.com/briefing</span></div></body></html>"""
+<div class="dc">Trading futures involves risk of loss and is not suitable for all investors.</div><div class="ft"><span>Futures prices as of {tm} · Chg vs today's open</span><span>lakefrontfutures.com/briefing</span></div></body></html>"""
 hp = stem + ".html"; open(hp, "w").write(page)
 png = stem + ".png"
 js = f"""const {{chromium}}=require('playwright');(async()=>{{const b=await chromium.launch();const p=await b.newPage({{viewport:{{width:1080,height:1350}},deviceScaleFactor:2}});

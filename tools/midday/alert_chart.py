@@ -36,7 +36,7 @@ for i, (t, o, h, l, c) in enumerate(bars):
     ax.plot([i, i], [l, h], color=cc, lw=1)
     ax.add_patch(plt.Rectangle((i - 0.32, min(o, c)), 0.64, max(abs(c - o), (h - l) * 0.02 + 1e-9), color=cc))
 ax.axhline(prev, color="#8a90a0", lw=1, ls=(0, (4, 3)))
-ax.text(0, prev, f" Prev close {prev:,.{dec}f} ", color="#4b5563", fontsize=10, va="center", ha="left", bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#c9ced8"), zorder=5)
+ax.text(0, prev, f" {d.get('ref_label', 'Prev close')} {prev:,.{dec}f} ", color="#4b5563", fontsize=10, va="center", ha="left", bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#c9ced8"), zorder=5)
 ax.axhline(last, color=col, lw=1, ls=":")
 ax.annotate(f"{last:,.{dec}f}", xy=(len(bars) - 0.5, last), xytext=(6, 0), textcoords="offset points", va="center",
             fontsize=11, color="white", fontweight="bold", bbox=dict(boxstyle="round,pad=0.3", fc=col, ec=col), annotation_clip=False)

@@ -13,12 +13,12 @@ dec = {"c8": 2, "b32": 3}.get(dec, dec); dec = int(dec)
 mon = (v.get("month") or "").split(" ")[0]
 mon = mon if mon[:1].isalpha() and not mon.startswith("HTTP") else ""
 bars = json.load(open(barsf)); bars = json.loads(bars) if isinstance(bars, str) else bars
-last = float(v["last"]); pct = float(v["pct"]); prev = round(last / (1 + pct / 100), dec)
+last = float(v["last"]); prev = round(float(v["open"]), dec); pct = (last / prev - 1) * 100  # vs today's open
 full = f"{mon} {name}".strip()
-json.dump({"name": full, "prev": prev, "dec": dec, "bars": bars}, open("/tmp/alert_in.json", "w"))
+json.dump({"name": full, "prev": prev, "dec": dec, "bars": bars, "ref_label": "Open"}, open("/tmp/alert_in.json", "w"))
 subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "alert_chart.py"), "/tmp/alert_in.json", out], check=True)
 EMO = {"corn": "🌽", "beans": "🌱", "wheat": "🌾", "meal": "🌱", "soyoil": "🌱", "rice": "🌾", "lc": "🐄", "fc": "🐄", "hogs": "🐖",
        "crude": "🛢️", "ng": "🔥", "rbob": "⛽", "ho": "🛢️", "eth": "🌽", "gold": "🥇", "silver": "🥈", "copper": "🔶", "plat": "⚪", "pall": "⚪",
        "cocoa": "🍫", "coffee": "☕", "sugar": "🍬", "cotton": "🧵", "oj": "🍊", "btc": "₿", "ethc": "💠"}
 p = abs(pct); amt = f"{p:.1f}%"
-print(f"{EMO.get(key, '📊')} {name} is {'up' if pct >= 0 else 'down'} {amt} on the day, with {full} trading near {last:,.{dec}f} after settling at {prev:,.{dec}f} in the prior session.")
+print(f"{EMO.get(key, '📊')} {name} is {'up' if pct >= 0 else 'down'} {amt} since the open, with {full} trading near {last:,.{dec}f} after opening at {prev:,.{dec}f}.")
