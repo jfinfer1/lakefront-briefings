@@ -10,8 +10,8 @@ a = ap.parse_args()
 raw = json.load(open(a.data)); raw = json.loads(raw) if isinstance(raw, str) else raw
 m = raw["markets"]; date = raw["date"]
 # key: (label, decimals or 'b32' for bond 32nds, alert %)
-SPEC = {"corn": ("Corn", 2, 3), "beans": ("Soybeans", 2, 3), "wheat": ("Wheat", 2, 3), "meal": ("Soybean Meal", 2, 3),
-        "soyoil": ("Soybean Oil", 2, 3), "oats": ("Oats", 2, 4), "rice": ("Rough Rice", 3, 4),
+SPEC = {"corn": ("Corn", "c8", 3), "beans": ("Soybeans", "c8", 3), "wheat": ("Wheat", "c8", 3), "meal": ("Soybean Meal", 1, 3),
+        "soyoil": ("Soybean Oil", 2, 3), "oats": ("Oats", "c8", 4), "rice": ("Rough Rice", 3, 4),
         "lc": ("Live Cattle", 3, 2.5), "fc": ("Feeder Cattle", 3, 2.5), "hogs": ("Lean Hogs", 3, 2.5),
         "crude": ("Crude Oil", 2, 4), "ng": ("Natural Gas", 3, 7), "rbob": ("RBOB Gas", 4, 4), "ho": ("Heating Oil", 4, 4), "eth": ("Ethanol", 3, 5),
         "gold": ("Gold", 1, 2), "silver": ("Silver", 3, 4), "copper": ("Copper", 4, 3), "plat": ("Platinum", 1, 4), "pall": ("Palladium", 1, 5),
@@ -20,7 +20,7 @@ SPEC = {"corn": ("Corn", 2, 3), "beans": ("Soybeans", 2, 3), "wheat": ("Wheat", 
         "dx": ("Dollar Index", 3, 1.5), "eur": ("Euro FX", 5, 1.5), "gbp": ("British Pound", 4, 1.5),
         "btc": ("Bitcoin", 0, 6), "ethc": ("Ethereum", 2, 8),
         "zb": ("30-Yr T-Bond", "b32", 1.5), "zn": ("10-Yr T-Note", "b32", 1), "zf": ("5-Yr T-Note", "b32", 0.75)}
-COLS = [[("Grains", ["corn", "beans", "wheat", "meal", "soyoil", "oats", "rice"]), ("Livestock", ["lc", "fc", "hogs"]),
+COLS = [[("Grains", ["corn", "beans", "wheat", "meal", "soyoil", "rice"]), ("Livestock", ["lc", "fc", "hogs"]),
          ("Softs", ["cocoa", "coffee", "sugar", "cotton", "oj"]), ("Currencies", ["dx", "eur", "gbp"])],
         [("Energy", ["crude", "ng", "rbob", "ho", "eth"]), ("Metals", ["gold", "silver", "copper", "plat", "pall"]),
          ("Indices", ["es", "ym", "nq"]), ("Rates", ["zb", "zn", "zf"]), ("Crypto", ["btc", "ethc"])]]
@@ -29,14 +29,24 @@ TEXT = [("🌽 Grains", ["corn", "beans", "wheat"]), ("🐄 Livestock", ["lc", "
 def b32(x, sign=False):
     s = "-" if x < 0 else ("+" if sign else ""); x = abs(x); w = int(x); f = (x - w) * 32
     return f"{s}{w}-{f:04.1f}".replace(".0", "") if f % 1 else f"{s}{w}-{int(round(f)):02d}"
+def c8(x, sign=False):
+    s = "-" if x < 0 else ("+" if sign else ""); x = abs(x); w = int(x); e = round((x - w) * 8)
+    if e == 8: w, e = w + 1, 0
+    return f"{s}{w}'{e}"
+# exchange tick sizes: snap quotes (the feed sometimes gives bid/ask midpoints) to a real tick
+TICK = {"corn": .25, "beans": .25, "wheat": .25, "oats": .25, "meal": .1, "soyoil": .01, "rice": .005,
+        "lc": .025, "fc": .025, "hogs": .025}
+snap = lambda k, x: x if k not in TICK else round(round(x / TICK[k]) * TICK[k], 4)
 rows = {}
 for k, (name, dec, al) in SPEC.items():
     v = m.get(k, {})
     if v.get("last") in (None, "") or v.get("pct") is None: continue
-    last = float(v["last"]); pct = float(v["pct"]); chg = last - last / (1 + pct / 100)
+    rawlast = float(v["last"]); pct = float(v["pct"]); prev = snap(k, rawlast / (1 + pct / 100))
+    last = snap(k, rawlast); chg = last - prev; pct = chg / prev * 100 if prev else pct
     mon = (v.get("month") or "").split(" ")[0] if (v.get("month") or "")[:1].isalpha() and not (v.get("month") or "").startswith("HTTP") else ""
-    op = float(v["open"]) if v.get("open") not in (None, "") else None
+    op = snap(k, float(v["open"])) if v.get("open") not in (None, "") else None
     if dec == "b32": ls, cs, os_ = b32(last), b32(chg, True), (b32(round(op * 64) / 64) if op is not None else "")
+    elif dec == "c8": ls, cs, os_ = c8(last), c8(chg, True), (c8(op) if op is not None else "")
     else: ls, cs, os_ = f"{last:,.{dec}f}", f"{chg:+,.{dec}f}", (f"{op:,.{dec}f}" if op is not None else "")
     rows[k] = dict(label=f"{mon} {name}".strip(), short=name, last=ls, open=os_, chg=cs, pct=pct, up=pct >= 0, alert=abs(pct) >= 5)
 dt = datetime.date.fromisoformat(date); tm = a.time
