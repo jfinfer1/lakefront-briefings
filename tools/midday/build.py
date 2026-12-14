@@ -9,17 +9,18 @@ ap.add_argument("--note", default=""); ap.add_argument("--title", default="MID-D
 a = ap.parse_args()
 raw = json.load(open(a.data)); raw = json.loads(raw) if isinstance(raw, str) else raw
 m = raw["markets"]; date = raw["date"]
-# key: (label, decimals or 'b32' for bond 32nds, alert %)
-SPEC = {"corn": ("Corn", "c8", 3), "beans": ("Soybeans", "c8", 3), "wheat": ("Wheat", "c8", 3), "meal": ("Soybean Meal", 1, 3),
-        "soyoil": ("Soybean Oil", 2, 3), "oats": ("Oats", "c8", 4), "rice": ("Rough Rice", 3, 4),
-        "lc": ("Live Cattle", 3, 2.5), "fc": ("Feeder Cattle", 3, 2.5), "hogs": ("Lean Hogs", 3, 2.5),
-        "crude": ("Crude Oil", 2, 4), "ng": ("Natural Gas", 3, 7), "rbob": ("RBOB Gas", 4, 4), "ho": ("Heating Oil", 4, 4), "eth": ("Ethanol", 3, 5),
-        "gold": ("Gold", 1, 2), "silver": ("Silver", 3, 4), "copper": ("Copper", 4, 3), "plat": ("Platinum", 1, 4), "pall": ("Palladium", 1, 5),
-        "cocoa": ("Cocoa", 0, 5), "coffee": ("Coffee", 2, 5), "sugar": ("Sugar #11", 2, 4), "cotton": ("Cotton", 2, 4), "oj": ("Orange Juice", 2, 6),
-        "es": ("E-mini S&P", 2, 2), "ym": ("E-mini Dow", 0, 2), "nq": ("E-mini Nasdaq", 2, 2),
-        "dx": ("Dollar Index", 3, 1.5), "eur": ("Euro FX", 5, 1.5), "gbp": ("British Pound", 4, 1.5),
-        "btc": ("Bitcoin", 0, 6), "ethc": ("Ethereum", 2, 8),
-        "zb": ("30-Yr T-Bond", "b32", 1.5), "zn": ("10-Yr T-Note", "b32", 1), "zf": ("5-Yr T-Note", "b32", 0.75)}
+# key: (label, decimals / 'c8' / 'b32', big-move alert % from today's open)
+# Alert %s set 12/14 from 2 yrs of daily data: ~3rd-largest open-to-close move, so each market alerts ~1-2x a year.
+SPEC = {"corn": ("Corn", "c8", 4), "beans": ("Soybeans", "c8", 3.5), "wheat": ("Wheat", "c8", 5), "meal": ("Soybean Meal", 1, 4),
+        "soyoil": ("Soybean Oil", 2, 5.5), "oats": ("Oats", "c8", 6), "rice": ("Rough Rice", 3, 4.5),
+        "lc": ("Live Cattle", 3, 3), "fc": ("Feeder Cattle", 3, 3.5), "hogs": ("Lean Hogs", 3, 4.5),
+        "crude": ("Crude Oil", 2, 12), "ng": ("Natural Gas", 3, 12), "rbob": ("RBOB Gas", 4, 7), "ho": ("Heating Oil", 4, 11), "eth": ("Ethanol", 3, 6),
+        "gold": ("Gold", 1, 5), "silver": ("Silver", 3, 10), "copper": ("Copper", 4, 6), "plat": ("Platinum", 1, 10), "pall": ("Palladium", 1, 10),
+        "cocoa": ("Cocoa", 0, 10), "coffee": ("Coffee", 2, 8.5), "sugar": ("Sugar #11", 2, 5), "cotton": ("Cotton", 2, 4.5), "oj": ("Orange Juice", 2, 11),
+        "es": ("E-mini S&P", 2, 4.5), "ym": ("E-mini Dow", 0, 3.5), "nq": ("E-mini Nasdaq", 2, 6),
+        "dx": ("Dollar Index", 3, 1), "eur": ("Euro FX", 5, 1.5), "gbp": ("British Pound", 4, 1.2),
+        "btc": ("Bitcoin", 0, 12), "ethc": ("Ethereum", 2, 15),
+        "zb": ("30-Yr T-Bond", "b32", 2), "zn": ("10-Yr T-Note", "b32", 1), "zf": ("5-Yr T-Note", "b32", 0.8)}
 COLS = [[("Grains", ["corn", "beans", "wheat", "meal", "soyoil", "rice"]), ("Livestock", ["lc", "fc", "hogs"]),
          ("Softs", ["cocoa", "coffee", "sugar", "cotton", "oj"]), ("Currencies", ["dx", "eur", "gbp"])],
         [("Energy", ["crude", "ng", "rbob", "ho", "eth"]), ("Metals", ["gold", "silver", "copper", "plat", "pall"]),
@@ -48,7 +49,7 @@ for k, (name, dec, al) in SPEC.items():
     if dec == "b32": ls, cs, os_ = b32(last), b32(chg, True), (b32(round(op * 64) / 64) if op is not None else "")
     elif dec == "c8": ls, cs, os_ = c8(last), c8(chg, True), (c8(op) if op is not None else "")
     else: ls, cs, os_ = f"{last:,.{dec}f}", f"{chg:+,.{dec}f}", (f"{op:,.{dec}f}" if op is not None else "")
-    rows[k] = dict(label=f"{mon} {name}".strip(), short=name, last=ls, open=os_, chg=cs, pct=pct, up=pct >= 0, alert=abs(pct) >= 5)
+    rows[k] = dict(label=f"{mon} {name}".strip(), short=name, last=ls, open=os_, chg=cs, pct=pct, up=pct >= 0, alert=abs(pct) >= al)
 dt = datetime.date.fromisoformat(date); tm = a.time
 # text
 L = [f"Lakefront Midday Update | {dt.strftime('%a %-m/%-d')}, {tm}", ""]
@@ -108,4 +109,4 @@ print(txt); print(png)
 miss = [k for k in SPEC if k not in rows]
 if miss: print("MISSING (no trade data today, left off):", ",".join(miss))
 for k, r in rows.items():
-    if r["alert"]: print(f"ALERT: {r['label']} {r['pct']:+.2f}%")
+    if r["alert"]: print(f"ALERT: {r['label']} {r['pct']:+.2f}% (threshold {SPEC[k][2]}%)")
