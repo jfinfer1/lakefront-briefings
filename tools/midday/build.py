@@ -87,15 +87,16 @@ page = f"""<!doctype html><html><head><meta charset="utf-8"><style>{fonts}
 .hd{{height:140px;background:#1f2a5e;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 36px;color:#fff}}
 .dt{{display:flex;flex-direction:column;font-size:16px;line-height:1.35;color:#d6dbeb}}.dt b{{color:#fff;font-size:18px;letter-spacing:2px}}
 .tt{{font-size:32px;letter-spacing:3px;font-weight:800;text-align:center;padding:0 16px}}.lg{{text-align:right}}.lg img{{height:58px}}
-.cols{{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px 22px;height:{1350-140-46}px}}.col{{display:flex;flex-direction:column;gap:12px}}
+.cols{{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px 22px;height:{1350-140-46-30}px}}.col{{display:flex;flex-direction:column;gap:12px}}
 .card{{background:#fff;border:1px solid #e3e5e9;border-radius:6px;padding:10px 14px 4px;display:flex;flex-direction:column}}
 .ct{{display:grid;grid-template-columns:1.5fr 1fr 1fr .85fr;font-size:14px;font-weight:800;letter-spacing:2px;color:#1f2a5e;text-transform:uppercase;border-bottom:2px solid #1f2a5e;padding-bottom:6px;margin-bottom:2px}}.ct .h{{font-size:11px;letter-spacing:1px;color:#8a90a0;text-align:right;align-self:end}}
 .row{{display:grid;grid-template-columns:1.5fr 1fr 1fr .85fr;align-items:center;padding:4px 0;flex:1;border-bottom:1px solid #eef0f4;font-size:18px}}.op{{text-align:right;color:#6b7280;font-weight:600}}
 .row:last-child{{border-bottom:0}}.lbl{{font-weight:600;white-space:nowrap}}.px{{font-weight:800;text-align:right}}.ch{{font-weight:700;text-align:right;font-size:16px}}
+.dc{{position:absolute;bottom:46px;left:0;right:0;height:30px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#6b7280}}
 .ft{{position:absolute;bottom:0;left:0;right:0;height:46px;background:#1f2a5e;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 40px;font-size:14px}}
 </style></head><body><div class="hd"><div class="dt"><b>{dt.strftime('%A').upper()}</b><span>{dt.strftime('%B %-d, %Y')}</span><span>{tm}</span></div><div class="tt">{html.escape(a.title)}</div><div class="lg"><img src="data:image/png;base64,{logo}"></div></div>
 <div class="cols"><div class="col">{col_html(COLS[0])}</div><div class="col">{col_html(COLS[1])}</div></div>
-<div class="ft"><span>Futures prices as of {tm} · Chg vs prior settlement</span><span>lakefrontfutures.com/briefing</span></div></body></html>"""
+<div class="dc">Trading futures involves risk of loss and is not suitable for all investors.</div><div class="ft"><span>Futures prices as of {tm} · Chg vs prior settlement</span><span>lakefrontfutures.com/briefing</span></div></body></html>"""
 hp = stem + ".html"; open(hp, "w").write(page)
 png = stem + ".png"
 js = f"""const {{chromium}}=require('playwright');(async()=>{{const b=await chromium.launch();const p=await b.newPage({{viewport:{{width:1080,height:1350}},deviceScaleFactor:2}});
