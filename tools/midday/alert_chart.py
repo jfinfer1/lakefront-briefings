@@ -54,5 +54,5 @@ ft = fig.add_axes([0, 0, 1, 0.065]); ft.axis("off"); ft.set_xlim(0, 1); ft.set_y
 ft.add_patch(plt.Rectangle((0, 0), 1, 1, color=NAVY))
 ft.text(0.04, 0.5, d.get("footer_left") or f"{step}-minute bars · {now.strftime('%b %-d, %Y')} · as of {now.strftime('%-I:%M %p')} CT", color="white", fontsize=10.5, va="center")
 ft.text(0.96, 0.5, "lakefrontfutures.com/briefing", color="white", fontsize=10.5, va="center", ha="right")
-fig.text(0.5, 0.09, "Trading futures involves risk of loss and is not suitable for all investors.", ha="center", va="center", fontsize=9.5, color="#6b7280")
+fig.text(0.5, 0.092, "Trading futures involves risk of loss and is not suitable for all investors.", ha="center", va="center", fontsize=12, color="#4b5563")
 fig.savefig(out, dpi=200); print(out)
