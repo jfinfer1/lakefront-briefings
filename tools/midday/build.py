@@ -90,10 +90,10 @@ page = f"""<!doctype html><html><head><meta charset="utf-8"><style>{fonts}
 .hd{{height:140px;background:#1f2a5e;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 16px 0 36px;color:#fff}}
 .dt{{display:flex;flex-direction:column;font-size:16px;line-height:1.35;color:#d6dbeb}}.dt b{{color:#fff;font-size:18px;letter-spacing:2px}}
 .tt{{font-size:32px;letter-spacing:3px;font-weight:800;text-align:center;padding:0 16px;transform:translateX(-30px)}}.lg{{text-align:right}}.lg img{{height:58px}}
-.cols{{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding:14px 18px;position:relative;background:linear-gradient(#cfd3dc,#cfd3dc) center 18px/2px calc(100% - 36px) no-repeat;height:{1350-140-46-36}px}}.col{{display:flex;flex-direction:column;gap:12px}}
-.card{{background:#fff;padding:6px 4px 0;display:flex;flex-direction:column}}
+.cols{{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:14px 16px;position:relative;height:{1350-140-46-36}px}}.col{{display:flex;flex-direction:column;gap:12px}}
+.card{{background:#fff;padding:8px 12px 4px;border:2px solid #1f2a5e;display:flex;flex-direction:column}}
 .ct{{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.95fr);font-size:23px;font-weight:800;letter-spacing:1.5px;color:#1f2a5e;text-transform:uppercase;border-bottom:2px solid #1f2a5e;padding-bottom:6px;margin-bottom:2px}}.ct .h{{font-size:13px;letter-spacing:1px;color:#8a90a0;text-align:right;align-self:end}}
-.row{{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.95fr);align-items:center;padding:4px 0;flex:1;border-bottom:1px solid #eef0f4;font-size:20px;column-gap:8px}}.op{{text-align:right;color:#6b7280;font-weight:600}}
+.row{{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.95fr);align-items:center;padding:4px 0;flex:1;font-size:20px;column-gap:8px}}.op{{text-align:right;color:#6b7280;font-weight:600}}
 .row:last-child{{border-bottom:0}}.lbl{{font-weight:600;white-space:nowrap}}.px{{font-weight:800;text-align:right}}.ch{{font-weight:700;text-align:right;font-size:18px}}
 .dc{{position:absolute;bottom:46px;left:0;right:0;height:36px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500;color:#4b5563}}
 .ft{{position:absolute;bottom:0;left:0;right:0;height:46px;background:#1f2a5e;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 40px;font-size:16px}}
