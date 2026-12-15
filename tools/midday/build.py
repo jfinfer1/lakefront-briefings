@@ -17,7 +17,7 @@ SPEC = {"corn": ("Corn", "c8", 4), "beans": ("Soybeans", "c8", 3.5), "wheat": ("
         "crude": ("Crude Oil", 2, 12), "ng": ("Natural Gas", 3, 12), "rbob": ("RBOB Gas", 4, 7), "ho": ("Heating Oil", 4, 11), "eth": ("Ethanol", 3, 6),
         "gold": ("Gold", 1, 5), "silver": ("Silver", 3, 10), "copper": ("Copper", 4, 6), "plat": ("Platinum", 1, 10), "pall": ("Palladium", 1, 10),
         "cocoa": ("Cocoa", 0, 10), "coffee": ("Coffee", 2, 8.5), "sugar": ("Sugar #11", 2, 5), "cotton": ("Cotton", 2, 4.5), "oj": ("Orange Juice", 2, 11),
-        "es": ("E-mini S&P", 2, 4.5), "ym": ("E-mini Dow", 0, 3.5), "nq": ("E-mini Nasdaq", 2, 6),
+        "es": ("S&P 500", 2, 4.5), "ym": ("Dow", 0, 3.5), "nq": ("Nasdaq 100", 2, 6),
         "dx": ("Dollar Index", 3, 1), "eur": ("Euro FX", 5, 1.5), "gbp": ("British Pound", 4, 1.2),
         "btc": ("Bitcoin", 0, 12), "ethc": ("Ethereum", 2, 15),
         "zb": ("30-Yr T-Bond", "b32", 2), "zn": ("10-Yr T-Note", "b32", 1), "zf": ("5-Yr T-Note", "b32", 0.8)}
@@ -87,16 +87,16 @@ def col_html(groups):
     return s
 page = f"""<!doctype html><html><head><meta charset="utf-8"><style>{fonts}
 *{{box-sizing:border-box}}body{{margin:0;width:1080px;height:1350px;font-family:Montserrat,Arial,sans-serif;background:#fff;color:#1b1f2a;position:relative}}
-.hd{{height:140px;background:#1f2a5e;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 36px;color:#fff}}
+.hd{{height:140px;background:#1f2a5e;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 16px 0 36px;color:#fff}}
 .dt{{display:flex;flex-direction:column;font-size:16px;line-height:1.35;color:#d6dbeb}}.dt b{{color:#fff;font-size:18px;letter-spacing:2px}}
 .tt{{font-size:32px;letter-spacing:3px;font-weight:800;text-align:center;padding:0 16px}}.lg{{text-align:right}}.lg img{{height:58px}}
-.cols{{display:grid;grid-template-columns:1fr 1fr;gap:30px;padding:14px 26px;position:relative;background:linear-gradient(#cfd3dc,#cfd3dc) center 18px/2px calc(100% - 36px) no-repeat;height:{1350-140-46-36}px}}.col{{display:flex;flex-direction:column;gap:12px}}
-.card{{background:#fff;padding:6px 8px 0;display:flex;flex-direction:column}}
-.ct{{display:grid;grid-template-columns:1.5fr 1fr 1fr .85fr;font-size:21px;font-weight:800;letter-spacing:1.5px;color:#1f2a5e;text-transform:uppercase;border-bottom:2px solid #1f2a5e;padding-bottom:6px;margin-bottom:2px}}.ct .h{{font-size:11px;letter-spacing:1px;color:#8a90a0;text-align:right;align-self:end}}
-.row{{display:grid;grid-template-columns:1.5fr 1fr 1fr .85fr;align-items:center;padding:4px 0;flex:1;border-bottom:1px solid #eef0f4;font-size:18px}}.op{{text-align:right;color:#6b7280;font-weight:600}}
-.row:last-child{{border-bottom:0}}.lbl{{font-weight:600;white-space:nowrap}}.px{{font-weight:800;text-align:right}}.ch{{font-weight:700;text-align:right;font-size:16px}}
-.dc{{position:absolute;bottom:46px;left:0;right:0;height:36px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:500;color:#4b5563}}
-.ft{{position:absolute;bottom:0;left:0;right:0;height:46px;background:#1f2a5e;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 40px;font-size:14px}}
+.cols{{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding:14px 18px;position:relative;background:linear-gradient(#cfd3dc,#cfd3dc) center 18px/2px calc(100% - 36px) no-repeat;height:{1350-140-46-36}px}}.col{{display:flex;flex-direction:column;gap:12px}}
+.card{{background:#fff;padding:6px 4px 0;display:flex;flex-direction:column}}
+.ct{{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.95fr);font-size:23px;font-weight:800;letter-spacing:1.5px;color:#1f2a5e;text-transform:uppercase;border-bottom:2px solid #1f2a5e;padding-bottom:6px;margin-bottom:2px}}.ct .h{{font-size:13px;letter-spacing:1px;color:#8a90a0;text-align:right;align-self:end}}
+.row{{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.95fr);align-items:center;padding:4px 0;flex:1;border-bottom:1px solid #eef0f4;font-size:20px;column-gap:8px}}.op{{text-align:right;color:#6b7280;font-weight:600}}
+.row:last-child{{border-bottom:0}}.lbl{{font-weight:600;white-space:nowrap}}.px{{font-weight:800;text-align:right}}.ch{{font-weight:700;text-align:right;font-size:18px}}
+.dc{{position:absolute;bottom:46px;left:0;right:0;height:36px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500;color:#4b5563}}
+.ft{{position:absolute;bottom:0;left:0;right:0;height:46px;background:#1f2a5e;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 40px;font-size:16px}}
 </style></head><body><div class="hd"><div class="dt"><b>{dt.strftime('%A').upper()}</b><span>{dt.strftime('%B %-d, %Y')}</span><span>{tm}</span></div><div class="tt">{html.escape(a.title)}</div><div class="lg"><img src="data:image/png;base64,{logo}"></div></div>
 <div class="cols"><div class="col">{col_html(COLS[0])}</div><div class="col">{col_html(COLS[1])}</div></div>
 <div class="dc">Trading futures involves risk of loss and is not suitable for all investors.</div><div class="ft"><span>Futures prices as of {tm} · Chg vs today's open</span><span>lakefrontfutures.com/briefing</span></div></body></html>"""
