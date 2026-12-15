@@ -86,13 +86,13 @@ def col_html(groups):
         s += f'<div class="card" style="flex:{n + 1.3}"><div class="ct"><span>{g}</span><span class="h">Open</span><span class="h">{html.escape(a.cur)}</span><span class="h">Chg</span></div>{rr}</div>'
     return s
 page = f"""<!doctype html><html><head><meta charset="utf-8"><style>{fonts}
-*{{box-sizing:border-box}}body{{margin:0;width:1080px;height:1350px;font-family:Montserrat,Arial,sans-serif;background:#f4f5f9;color:#1b1f2a;position:relative}}
+*{{box-sizing:border-box}}body{{margin:0;width:1080px;height:1350px;font-family:Montserrat,Arial,sans-serif;background:#fff;color:#1b1f2a;position:relative}}
 .hd{{height:140px;background:#1f2a5e;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 36px;color:#fff}}
 .dt{{display:flex;flex-direction:column;font-size:16px;line-height:1.35;color:#d6dbeb}}.dt b{{color:#fff;font-size:18px;letter-spacing:2px}}
 .tt{{font-size:32px;letter-spacing:3px;font-weight:800;text-align:center;padding:0 16px}}.lg{{text-align:right}}.lg img{{height:58px}}
-.cols{{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px 22px;height:{1350-140-46-36}px}}.col{{display:flex;flex-direction:column;gap:12px}}
-.card{{background:#fff;border:1px solid #e3e5e9;border-radius:6px;padding:10px 14px 4px;display:flex;flex-direction:column}}
-.ct{{display:grid;grid-template-columns:1.5fr 1fr 1fr .85fr;font-size:14px;font-weight:800;letter-spacing:2px;color:#1f2a5e;text-transform:uppercase;border-bottom:2px solid #1f2a5e;padding-bottom:6px;margin-bottom:2px}}.ct .h{{font-size:11px;letter-spacing:1px;color:#8a90a0;text-align:right;align-self:end}}
+.cols{{display:grid;grid-template-columns:1fr 1fr;gap:30px;padding:14px 26px;height:{1350-140-46-36}px}}.col{{display:flex;flex-direction:column;gap:12px}}
+.card{{background:#fff;padding:6px 8px 0;display:flex;flex-direction:column}}
+.ct{{display:grid;grid-template-columns:1.5fr 1fr 1fr .85fr;font-size:21px;font-weight:800;letter-spacing:1.5px;color:#1f2a5e;text-transform:uppercase;border-bottom:2px solid #1f2a5e;padding-bottom:6px;margin-bottom:2px}}.ct .h{{font-size:11px;letter-spacing:1px;color:#8a90a0;text-align:right;align-self:end}}
 .row{{display:grid;grid-template-columns:1.5fr 1fr 1fr .85fr;align-items:center;padding:4px 0;flex:1;border-bottom:1px solid #eef0f4;font-size:18px}}.op{{text-align:right;color:#6b7280;font-weight:600}}
 .row:last-child{{border-bottom:0}}.lbl{{font-weight:600;white-space:nowrap}}.px{{font-weight:800;text-align:right}}.ch{{font-weight:700;text-align:right;font-size:16px}}
 .dc{{position:absolute;bottom:46px;left:0;right:0;height:36px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:500;color:#4b5563}}
