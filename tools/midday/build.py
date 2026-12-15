@@ -89,7 +89,7 @@ page = f"""<!doctype html><html><head><meta charset="utf-8"><style>{fonts}
 *{{box-sizing:border-box}}body{{margin:0;width:1080px;height:1350px;font-family:Montserrat,Arial,sans-serif;background:#fff;color:#1b1f2a;position:relative}}
 .hd{{height:140px;background:#1f2a5e;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 16px 0 36px;color:#fff}}
 .dt{{display:flex;flex-direction:column;font-size:16px;line-height:1.35;color:#d6dbeb}}.dt b{{color:#fff;font-size:18px;letter-spacing:2px}}
-.tt{{font-size:32px;letter-spacing:3px;font-weight:800;text-align:center;padding:0 16px}}.lg{{text-align:right}}.lg img{{height:58px}}
+.tt{{font-size:32px;letter-spacing:3px;font-weight:800;text-align:center;padding:0 16px;transform:translateX(-30px)}}.lg{{text-align:right}}.lg img{{height:58px}}
 .cols{{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding:14px 18px;position:relative;background:linear-gradient(#cfd3dc,#cfd3dc) center 18px/2px calc(100% - 36px) no-repeat;height:{1350-140-46-36}px}}.col{{display:flex;flex-direction:column;gap:12px}}
 .card{{background:#fff;padding:6px 4px 0;display:flex;flex-direction:column}}
 .ct{{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.95fr);font-size:23px;font-weight:800;letter-spacing:1.5px;color:#1f2a5e;text-transform:uppercase;border-bottom:2px solid #1f2a5e;padding-bottom:6px;margin-bottom:2px}}.ct .h{{font-size:13px;letter-spacing:1px;color:#8a90a0;text-align:right;align-self:end}}
