@@ -6,7 +6,8 @@ Files are the WPSR release workbooks (fetch through Make; they update at release
 the dnav history files lag by hours):
   https://ir.eia.gov/wpsr/psw01.2.xlsx (was psw01.xls before 12/9/2026; .xls and .xlsx both read)  stocks: WCESTUS1 crude excl SPR, WGTSTUS1 gasoline,
                                      WDISTUS1 distillate, WD0ST_NUS_1 ULSD (0-15 ppm)
-  https://ir.eia.gov/wpsr/psw09.xls  WPULEUS3 refinery utilization (weekly, not 4-wk avg)
+  https://ir.eia.gov/wpsr/psw02.2.xlsx  WPULEUS3 refinery utilization (weekly, not 4-wk avg), Data 2
+                                     (psw09.xls stopped downloading 12/9/2026; psw02.2.xlsx carries the same series)
 Values match Table 1 of the release (checked against Jack's 9/25 post).
 If WEEK_ENDING is given, exits 3 when any file does not yet have that week (release not posted yet).
 Writes data.json, social.txt, numbers.txt.
