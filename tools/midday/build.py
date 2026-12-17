@@ -91,7 +91,7 @@ page = f"""<!doctype html><html><head><meta charset="utf-8"><style>{fonts}
 .dt{{display:flex;flex-direction:column;font-size:16px;line-height:1.35;color:#d6dbeb}}.dt b{{color:#fff;font-size:18px;letter-spacing:2px}}
 .tt{{font-size:32px;letter-spacing:3px;font-weight:800;text-align:center;padding:0 16px;transform:translateX(-30px)}}.lg{{text-align:right}}.lg img{{height:58px}}
 .cols{{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:14px 16px;position:relative;height:{1350-140-46-36}px}}.col{{display:flex;flex-direction:column;gap:12px}}
-.card{{background:#fff;padding:8px 12px 4px;border:2px solid #1f2a5e;display:flex;flex-direction:column}}
+.card{{background:#fff;padding:8px 12px 4px;display:flex;flex-direction:column}}
 .ct{{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.95fr);font-size:23px;font-weight:800;letter-spacing:1.5px;color:#1f2a5e;text-transform:uppercase;border-bottom:2px solid #1f2a5e;padding-bottom:6px;margin-bottom:2px}}.ct .h{{font-size:13px;letter-spacing:1px;color:#8a90a0;text-align:right;align-self:end}}
 .row{{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.95fr);align-items:center;padding:4px 0;flex:1;font-size:20px;column-gap:8px}}.op{{text-align:right;color:#6b7280;font-weight:600}}
 .row:last-child{{border-bottom:0}}.lbl{{font-weight:600;white-space:nowrap}}.px{{font-weight:800;text-align:right}}.ch{{font-weight:700;text-align:right;font-size:18px}}
