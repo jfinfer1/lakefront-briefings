@@ -27,8 +27,8 @@ hdr.add_artist(AnnotationBbox(OffsetImage(img, zoom=0.24), (0.85, 0.5), frameon=
 hdr.text(0.04, 0.64, d["name"].upper(), color="white", ha="left", va="center", fontsize=24, fontweight="bold")
 col = G if up else R
 t1 = hdr.text(0.04, 0.26, f"{last:,.{dec}f}", color="white", ha="left", va="center", fontsize=19, fontweight="bold")
-hdr.text(0.04 + 0.012 * len(f"{last:,.{dec}f}") + 0.02, 0.26, f" {chg:+,.{dec}f} ({pct:+.2f}%) ", color="white", ha="left", va="center", fontsize=15, fontweight="bold",
-         bbox=dict(boxstyle="round,pad=0.35", fc=col, ec=col))
+hdr.text(0.04 + 0.012 * len(f"{last:,.{dec}f}") + 0.02, 0.26, (f" {d['pill']} " if d.get("pill") else f" {chg:+,.{dec}f} ({pct:+.2f}%) "), color="white", ha="left", va="center", fontsize=15, fontweight="bold",
+         bbox=dict(boxstyle="round,pad=0.35", fc=(d.get("pill_color") or col), ec=(d.get("pill_color") or col)))
 ax = fig.add_axes([0.06, 0.185, 0.86, 0.57])
 tz = ZoneInfo("America/Chicago")
 for i, (t, o, h, l, c) in enumerate(bars):
@@ -40,8 +40,13 @@ ax.text(0, prev, f" {d.get('ref_label', 'Prev close')} {prev:,.{dec}f} ", color=
 ax.axhline(last, color=col, lw=1, ls=":")
 ax.annotate(f"{last:,.{dec}f}", xy=(len(bars) - 0.5, last), xytext=(6, 0), textcoords="offset points", va="center",
             fontsize=11, color="white", fontweight="bold", bbox=dict(boxstyle="round,pad=0.3", fc=col, ec=col), annotation_clip=False)
-ticks = [i for i, b in enumerate(bars) if datetime.datetime.fromtimestamp(b[0] / 1000, tz).minute == 0 and datetime.datetime.fromtimestamp(b[0] / 1000, tz).hour % 2 == 0]
-ax.set_xticks(ticks); ax.set_xticklabels([datetime.datetime.fromtimestamp(bars[i][0] / 1000, tz).strftime("%-I %p") for i in ticks], fontsize=10, color="#555")
+if d.get("daily"):
+    ticks = [i for i in range(1, len(bars)) if datetime.datetime.fromtimestamp(bars[i][0] / 1000, tz).month != datetime.datetime.fromtimestamp(bars[i-1][0] / 1000, tz).month]
+    labels = [datetime.datetime.fromtimestamp(bars[i][0] / 1000, tz).strftime("%b") for i in ticks]
+else:
+    ticks = [i for i, b in enumerate(bars) if datetime.datetime.fromtimestamp(b[0] / 1000, tz).minute == 0 and datetime.datetime.fromtimestamp(b[0] / 1000, tz).hour % 2 == 0]
+    labels = [datetime.datetime.fromtimestamp(bars[i][0] / 1000, tz).strftime("%-I %p") for i in ticks]
+ax.set_xticks(ticks); ax.set_xticklabels(labels, fontsize=10, color="#555")
 ax.yaxis.tick_right(); ax.tick_params(axis="y", labelsize=10, colors="#555")
 for s in ["top", "left"]: ax.spines[s].set_visible(False)
 for s in ["right", "bottom"]: ax.spines[s].set_color("#ccd")
