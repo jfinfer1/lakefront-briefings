@@ -2,7 +2,8 @@
 
 usage:
   python3 yahoo.py urls [YYYY-MM-DD]            -> prints the 2 Yahoo spark URLs to fetch (Make fetch_url)
-  python3 yahoo.py build SPARK_A SPARK_B OUT     -> writes OUT (data.json for build.py: markets{k:{last,open,prev,pct,month}},
+  python3 yahoo.py build SPARK_A SPARK_B OUT [HIST_A HIST_B]  (HIST = extremes.py urls, adds 1-month change)
+      -> writes OUT (data.json for build.py: markets{k:{last,open,prev,pct,month}},
                                                    plus bars{k:[[t,o,h,l,c],...]} for alert_chart / make_alert)
   python3 yahoo.py bars DATA_JSON KEY OUT        -> writes the bars file make_alert.py expects
 
@@ -68,12 +69,28 @@ def session_open(ts, opens, crypto, now):
         if opens[i] is not None: return opens[i], ts[i]
     return None, None
 
-def build(fa, fb, out):
+def month_ago(hist_files, today):
+    """close on or before the same date last month (1-month change; Jack 12/22). hist = extremes.py urls (1y daily spark).
+    Yahoo stamps daily futures bars at the session START (5 PM CT the evening before), so +12h gives the trading day."""
+    res = []
+    for f in hist_files: res += json.load(open(f))["spark"]["result"]
+    tgt = today - dt.timedelta(days=30); out = {}
+    for r in res:
+        if not r.get("response"): continue
+        x = r["response"][0]; ts = x.get("timestamp") or []; cl = (x.get("indicators", {}).get("quote", [{}])[0].get("close") or [])
+        best = None
+        for t, c in zip(ts, cl):
+            if c is not None and dt.datetime.fromtimestamp(t + 12 * 3600, CT).date() <= tgt: best = c
+        if best is not None: out[r["symbol"]] = best
+    return out
+
+def build(fa, fb, out, ha=None, hb=None):
     res = []
     for f in (fa, fb): res += json.load(open(f))["spark"]["result"]
     by = {r["symbol"]: r for r in res}
     now = dt.datetime.now(CT); today = now.date()
     data = {"fetched_at": now.isoformat(), "date": today.isoformat(), "source": "yahoo", "markets": {}, "bars": {}}
+    m1 = month_ago([ha, hb], today) if ha else {}
     latest = 0
     for k, (sym, mon) in symbols(today).items():
         r = by.get(sym)
@@ -88,6 +105,7 @@ def build(fa, fb, out):
             data["markets"][k] = {"error": "not trading", "symbol": sym}; continue
         latest = max(latest, m.get("regularMarketTime", 0)) if k not in CRYPTO else latest
         data["markets"][k] = {"last": last, "open": o, "pct": (last / o - 1) * 100, "month": mon, "symbol": sym}
+        if sym in m1: data["markets"][k]["m1"] = m1[sym]
         # 15-min candles built from the 5-min closes (open = prior close)
         pts = [(t, c) for t, c in zip(ts, cl) if t >= ot and c is not None]; bars, prev = [], o
         for i in range(0, len(pts), 3):
@@ -106,5 +124,5 @@ if __name__ == "__main__":
     if a[0] == "urls":
         t = dt.date.fromisoformat(a[1]) if len(a) > 1 else dt.datetime.now(CT).date()
         for u in urls(t): print(u)
-    elif a[0] == "build": build(*a[1:4])
+    elif a[0] == "build": build(*a[1:6])
     elif a[0] == "bars": bars(*a[1:4])

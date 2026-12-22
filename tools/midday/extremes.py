@@ -45,7 +45,7 @@ def scan(fa, fb, dataf):
         r = by.get(sym)
         if last is None or not r or not r.get("response"): continue
         x = r["response"][0]; ts = x.get("timestamp") or []; cl = x["indicators"]["quote"][0].get("close") or []
-        hist = [(dt.datetime.fromtimestamp(t, CT).date(), c) for t, c in zip(ts, cl) if c is not None]
+        hist = [(dt.datetime.fromtimestamp(t + 12 * 3600, CT).date(), c) for t, c in zip(ts, cl) if c is not None]
         hist = [(d, c) for d, c in hist if d < today]
         if len(hist) < 100: continue                      # need ~5 months of closes
         for kind in ("low", "high"):
