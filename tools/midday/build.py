@@ -49,7 +49,8 @@ for k, (name, dec, al) in SPEC.items():
     if dec == "b32": ls, cs, os_ = b32(last), b32(chg, True), (b32(round(op * 64) / 64) if op is not None else "")
     elif dec == "c8": ls, cs, os_ = c8(last), c8(chg, True), (c8(op) if op is not None else "")
     else: ls, cs, os_ = f"{last:,.{dec}f}", f"{chg:+,.{dec}f}", (f"{op:,.{dec}f}" if op is not None else "")
-    rows[k] = dict(label=f"{mon} {name}".strip(), short=name, last=ls, open=os_, chg=cs, pct=pct, up=pct >= 0, alert=abs(pct) >= al)
+    m1 = v.get("m1"); p1 = (last / snap(k, float(m1)) - 1) * 100 if m1 else None  # 1-month change (Jack 12/22)
+    rows[k] = dict(p1=p1, label=f"{mon} {name}".strip(), short=name, last=ls, open=os_, chg=cs, pct=pct, up=pct >= 0, alert=abs(pct) >= al)
 dt = datetime.date.fromisoformat(date); tm = a.time
 # text
 L = [f"Lakefront Midday Update | {dt.strftime('%a %-m/%-d')}, {tm}", ""]
@@ -71,6 +72,11 @@ open(stem + "-full.txt", "w").write("\n".join(L).strip() + "\n")
 # graphic
 fonts = open(os.path.join(here, "..", "steo", "fonts.css")).read()
 logo = base64.b64encode(open(os.path.join(here, "..", "steo", "logo_white.png"), "rb").read()).decode()
+def m1_html(r):
+    p = r["p1"]
+    if p is None: return '<div class="m1">–</div>'
+    if round(p, 1) == 0: return '<div class="m1" style="color:#6b7280">UNCH</div>'
+    return f'<div class="m1" style="color:{"#1f8a4c" if p > 0 else "#c0392b"}">{p:+.1f}%</div>'
 def col_html(groups):
     s = ""
     for g, ks in groups:
@@ -81,25 +87,25 @@ def col_html(groups):
             chg_txt = "UNCH" if round(r["pct"], 2) == 0 else f'{ar} {r["pct"]:+.2f}%'
             if chg_txt == "UNCH": c = "#6b7280"
             rr += (f'<div class="row"><div class="lbl">{html.escape(r["label"])}</div><div class="op">{r["open"]}</div><div class="px">{r["last"]}</div>'
-                   f'<div class="ch" style="color:{c}">{chg_txt}</div></div>')
+                   f'<div class="ch" style="color:{c}">{chg_txt}</div>{m1_html(r)}</div>')
         n = sum(1 for k in ks if k in rows)
-        s += f'<div class="card" style="flex:{n + 1.3}"><div class="ct"><span>{g}</span><span class="h">Open</span><span class="h">{html.escape(a.cur)}</span><span class="h">Chg</span></div>{rr}</div>'
+        s += f'<div class="card" style="flex:{n + 1.3}"><div class="ct"><span>{g}</span><span class="h">Open</span><span class="h">{html.escape(a.cur)}</span><span class="h">Today</span><span class="h m1h">1 Month</span></div>{rr}</div>'
     return s
 page = f"""<!doctype html><html><head><meta charset="utf-8"><style>{fonts}
 *{{box-sizing:border-box}}body{{margin:0;width:1080px;height:1350px;font-family:Montserrat,Arial,sans-serif;background:#fff;color:#1b1f2a;position:relative}}
 .hd{{height:140px;background:#1f2a5e;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 16px 0 36px;color:#fff}}
 .dt{{display:flex;flex-direction:column;font-size:16px;line-height:1.35;color:#d6dbeb}}.dt b{{color:#fff;font-size:18px;letter-spacing:2px}}
 .tt{{font-size:32px;letter-spacing:3px;font-weight:800;text-align:center;padding:0 16px;transform:translateX(-30px)}}.lg{{text-align:right}}.lg img{{height:58px}}
-.cols{{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:14px 16px;position:relative;height:{1350-140-46-36}px}}.col{{display:flex;flex-direction:column;gap:12px}}
+.cols{{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px 10px;position:relative;height:{1350-140-46-36}px}}.col{{display:flex;flex-direction:column;gap:12px}}
 .card{{background:#fff;padding:8px 12px 4px;display:flex;flex-direction:column}}
-.ct{{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.95fr);font-size:23px;font-weight:800;letter-spacing:1.5px;color:#1f2a5e;text-transform:uppercase;border-bottom:2px solid #1f2a5e;padding-bottom:6px;margin-bottom:2px}}.ct .h{{font-size:13px;letter-spacing:1px;color:#8a90a0;text-align:right;align-self:end}}
-.row{{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.95fr);align-items:center;padding:4px 0;flex:1;font-size:20px;column-gap:8px}}.op{{text-align:right;color:#6b7280;font-weight:600}}
-.row:last-child{{border-bottom:0}}.lbl{{font-weight:600;white-space:nowrap}}.px{{font-weight:800;text-align:right}}.ch{{font-weight:700;text-align:right;font-size:18px}}
+.ct{{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,.95fr) minmax(0,1fr) minmax(0,.95fr) minmax(0,.8fr);font-size:23px;font-weight:800;letter-spacing:1.5px;color:#1f2a5e;text-transform:uppercase;border-bottom:2px solid #1f2a5e;padding-bottom:6px;margin-bottom:2px}}.ct .h{{font-size:13px;letter-spacing:1px;color:#8a90a0;text-align:right;align-self:end}}
+.row{{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,.95fr) minmax(0,1fr) minmax(0,.95fr) minmax(0,.8fr);align-items:center;padding:4px 0;flex:1;font-size:18px;column-gap:6px}}.op{{text-align:right;color:#6b7280;font-weight:600}}
+.row:last-child{{border-bottom:0}}.lbl{{font-weight:600;white-space:nowrap}}.px{{font-weight:800;text-align:right}}.ch{{font-weight:700;text-align:right;font-size:16px}}.m1{{font-weight:700;text-align:center;font-size:16px;border-left:2px solid #d5d9e4;align-self:stretch;display:flex;align-items:center;justify-content:center;margin-left:6px}}.ct .m1h{{text-align:center;white-space:nowrap;letter-spacing:.3px;border-left:2px solid #d5d9e4;margin-left:6px}}
 .dc{{position:absolute;bottom:46px;left:0;right:0;height:36px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500;color:#4b5563}}
 .ft{{position:absolute;bottom:0;left:0;right:0;height:46px;background:#1f2a5e;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 40px;font-size:16px}}
 </style></head><body><div class="hd"><div class="dt"><b>{dt.strftime('%A').upper()}</b><span>{dt.strftime('%B %-d, %Y')}</span><span>{tm}</span></div><div class="tt">{html.escape(a.title)}</div><div class="lg"><img src="data:image/png;base64,{logo}"></div></div>
 <div class="cols"><div class="col">{col_html(COLS[0])}</div><div class="col">{col_html(COLS[1])}</div></div>
-<div class="dc">Trading futures involves risk of loss and is not suitable for all investors.</div><div class="ft"><span>Futures prices as of {tm} · Chg vs today's open</span><span>lakefrontfutures.com/briefing</span></div></body></html>"""
+<div class="dc">Trading futures involves risk of loss and is not suitable for all investors.</div><div class="ft"><span>Prices as of {tm} · Today = vs. today's open · 1 Month = vs. 30 days ago</span><span>lakefrontfutures.com/briefing</span></div></body></html>"""
 hp = stem + ".html"; open(hp, "w").write(page)
 png = stem + ".png"
 js = f"""const {{chromium}}=require('playwright');(async()=>{{const b=await chromium.launch();const p=await b.newPage({{viewport:{{width:1080,height:1350}},deviceScaleFactor:2}});

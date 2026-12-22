@@ -70,7 +70,7 @@ def session_open(ts, opens, crypto, now):
     return None, None
 
 def month_ago(hist_files, today):
-    """close on or before the same date last month (1-month change; Jack 12/22). hist = extremes.py urls (1y daily spark).
+    """close of the first trading day on/after 30 days ago (1-month change; Jack 12/22). hist = extremes.py urls (1y daily spark).
     Yahoo stamps daily futures bars at the session START (5 PM CT the evening before), so +12h gives the trading day."""
     res = []
     for f in hist_files: res += json.load(open(f))["spark"]["result"]
@@ -79,8 +79,8 @@ def month_ago(hist_files, today):
         if not r.get("response"): continue
         x = r["response"][0]; ts = x.get("timestamp") or []; cl = (x.get("indicators", {}).get("quote", [{}])[0].get("close") or [])
         best = None
-        for t, c in zip(ts, cl):
-            if c is not None and dt.datetime.fromtimestamp(t + 12 * 3600, CT).date() <= tgt: best = c
+        for t, c in zip(ts, cl):  # first trading day ON OR AFTER 30 days ago (Jack 12/22: matches a 1-month chart's first bar)
+            if c is not None and dt.datetime.fromtimestamp(t + 12 * 3600, CT).date() >= tgt: best = c; break
         if best is not None: out[r["symbol"]] = best
     return out
 
