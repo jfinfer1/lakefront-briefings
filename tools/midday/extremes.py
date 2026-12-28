@@ -6,7 +6,7 @@
                                                           -> 6-month daily candle chart (V8_JSON = Yahoo v8 chart, range=6mo interval=1d,
                                                              URL from `extremes.py charturl KEY`)
 Trigger: today's price is below every daily close of the last 5+ months (low) or above every one (high).
-"months" = months since the contract last CLOSED at or beyond today's price; if it never did within the 1-year window -> "1-year".
+"months" = months since the contract last CLOSED at or beyond today's price; 24+ months -> "N-year"; beyond all history Yahoo has (10y max) -> "lowest/highest since <first bar>" (flag to verify). Jack 12/28: Feb nat gas was a 6-year low, not "1-year".
 """
 import json, sys, os, subprocess, datetime as dt
 from zoneinfo import ZoneInfo
@@ -25,7 +25,7 @@ SHORT = {"crude": "crude", "ng": "nat gas", "rbob": "RBOB", "ho": "heating oil",
 def urls(today=None):
     today = today or dt.datetime.now(CT).date()
     syms = [v[0] for v in yahoo.symbols(today).values()]; half = (len(syms) + 1) // 2
-    base = "https://query1.finance.yahoo.com/v7/finance/spark?range=1y&interval=1d&symbols="
+    base = "https://query1.finance.yahoo.com/v7/finance/spark?range=10y&interval=1d&symbols="
     return [base + ",".join(syms[:half]), base + ",".join(syms[half:])]
 
 def charturl(key):
@@ -53,18 +53,20 @@ def scan(fa, fb, dataf):
             if hit:
                 mo = months_between(hit[-1], today)
                 if mo < MIN_MONTHS: continue
-                label, since = f"{int(mo)}-month {kind}", hit[-1]
-            else:
+                yrs = int(mo // 12)
+                label, since = (f"{yrs}-year {kind}" if mo >= 24 else f"{int(mo)}-month {kind}"), hit[-1]
+            else:   # beyond every close Yahoo has for this contract (up to 10y)
                 if months_between(hist[0][0], today) < 11: continue
-                label, since = f"1-year {kind}", None
+                label, since = f"lowest since {hist[0][0]:%b %Y}" if kind == "low" else f"highest since {hist[0][0]:%b %Y}", None
             name = SHORT.get(k, yahoo_name(k).lower())
             verb = "falls to" if kind == "low" else "climbs to"
             arrow = "📉" if kind == "low" else "📈"
             mshort = (mon or "").split(" ")[0]
             subj = f"{mshort} {name}".strip() if mshort and k not in ("btc", "ethc") else name[:1].upper() + name[1:]
-            cap = f"{EMO.get(k, '📊')}{arrow} {subj} {verb} a {label}"
+            cap = (f"{EMO.get(k, '📊')}{arrow} {subj} {verb} a {label}" if since else
+                   f"{EMO.get(k, '📊')}{arrow} {subj} {verb} its {label}")
             out.append((k, kind, label, since, cap))
-            print(f"EXTREME: {k}|{kind}|{label}|{since or 'beyond 1y'}|{cap}")
+            print(f"EXTREME: {k}|{kind}|{label}|{since or 'beyond history: contract first traded ' + str(hist[0][0]) + ', tell Jack'}|{cap}")
     if not out: print("no 5-month highs/lows")
     return out
 
