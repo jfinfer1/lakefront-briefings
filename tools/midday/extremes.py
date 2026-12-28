@@ -19,7 +19,7 @@ EMO = {"corn": "🌽", "beans": "🌱", "wheat": "🌾", "meal": "🌱", "soyoil
        "cocoa": "🍫", "coffee": "☕", "sugar": "🍬", "cotton": "🧵", "oj": "🍊", "btc": "₿", "ethc": "💠"}
 SHORT = {"crude": "crude", "ng": "nat gas", "rbob": "RBOB", "ho": "heating oil", "lc": "live cattle", "fc": "feeder cattle", "hogs": "lean hogs",
          "beans": "soybeans", "meal": "soybean meal", "soyoil": "soybean oil", "rice": "rough rice", "es": "S&P 500 futures", "ym": "Dow futures",
-         "nq": "Nasdaq 100 futures", "dx": "the Dollar Index", "eur": "the Euro", "gbp": "the British Pound", "zb": "30-Yr T-Bonds",
+         "nq": "Nasdaq 100 futures", "dx": "Dollar Index", "eur": "Euro FX", "gbp": "British Pound", "zb": "30-Yr T-Bonds",
          "zn": "10-Yr T-Notes", "zf": "5-Yr T-Notes", "btc": "Bitcoin", "ethc": "Ethereum", "sugar": "sugar", "oj": "orange juice"}
 
 def urls(today=None):
