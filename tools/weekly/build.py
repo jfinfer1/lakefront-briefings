@@ -41,7 +41,7 @@ def us_holiday(hs):
 def cot_day(d):
     sched = json.load(open(os.path.join(HERE, "cot_schedule.json")))
     yr = sched.get(str(d.year))
-    return str(d) in yr if yr else d.weekday() == 4
+    return str(d) in yr if yr else d.weekday() in (2, 4)
 
 def main(cp, monday, out):
     cal = json.load(open(cp)); mon = datetime.date.fromisoformat(monday)
