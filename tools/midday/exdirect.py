@@ -9,7 +9,7 @@ sys.path.insert(0, __file__.rsplit("/", 1)[0])
 from yahoo import contract, R
 import datetime as dt
 THIRTYSECONDS = {"zb", "zn", "zf"}
-ED_ROOT = {"RB": "RBO"}
+ED_ROOT = {"RB": "RBO", "CC": "ECO"}  # Exchange Direct symbols: RBOB = RBO, ICE cocoa = ECO
 
 def num(s, k):
     s = s.replace(" S", "").replace(" D", "").replace(",", "").strip()
