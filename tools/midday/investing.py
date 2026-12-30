@@ -8,7 +8,7 @@ usage:
         list  = api.investing.com table (all markets, one call)
         crypto = small Yahoo spark for BTC-USD,ETH-USD
         <key> = investing.com contracts page, only for markets whose investing front month != our contract (e.g. cattle)
-  python3 investing.py build OUT LIST_JSON CRYPTO_JSON [HIST_A HIST_B] [key=CONTRACTS_HTML ...]
+  python3 investing.py build OUT LIST_JSON -  [HIST_A HIST_B] [key=CONTRACTS_HTML ...]
         -> writes OUT (same data.json shape as yahoo.py build; bars = {} since no intraday bars)
 If a market's month doesn't match and no contracts page was given, build stops and names the page to fetch.
 """
@@ -25,15 +25,16 @@ ID = {
  "plat": (8910, "platinum"), "pall": (8883, "palladium"), "cocoa": (8894, "us-cocoa"), "coffee": (8832, "us-coffee-c"),
  "sugar": (8869, "us-sugar-no11"), "cotton": (8851, "us-cotton-no.2"), "oj": (8891, "orange-juice"),
  "dx": (8827, None), "eur": (1055979, None), "gbp": (1055975, None),
- "es": (8839, None), "ym": (8873, None), "nq": (8874, None), "zb": (8907, None), "zn": (8880, None), "zf": (8905, None),
+ "es": (8839, None), "ym": (8873, None), "nq": (8874, None), "btc": (1055949, None), "ethc": (1170018, None),
+ "zb": (8907, None), "zn": (8880, None), "zf": (8905, None),
 }
 LIST = "https://api.investing.com/api/financialdata/table/list/"
-CRYPTO_URL = "https://query1.finance.yahoo.com/v7/finance/spark?range=2d&interval=5m&symbols=" + ",".join(CRYPTO.values())
+CRYPTO_URL = "https://query1.finance.yahoo.com/v7/finance/spark?range=2d&interval=5m&symbols=" + ",".join(CRYPTO.values())  # unused since 12/30 (CRYPTO empty)
 MONTH_RE = re.compile(r"^[A-Z][a-z]{2} \d\d$")
 
 def urls(today):
     print("list", LIST + ",".join(str(v[0]) for v in ID.values()))
-    print("crypto", CRYPTO_URL)
+    if CRYPTO: print("crypto", CRYPTO_URL)
 
 def contracts_url(k): return f"https://www.investing.com/commodities/{ID[k][1]}-contracts"
 
@@ -86,7 +87,7 @@ def build(out, listf, cryptof, ha=None, hb=None, *extra):
         for k, im, mon in need: print(f"FETCH {k} {contracts_url(k)}   (investing.com front = {im}, ours = {mon})")
         raise SystemExit("re-run build with key=<contracts html> for the markets above")
     # crypto from Yahoo spark (spot, still live)
-    for r in json.load(open(cryptof))["spark"]["result"]:
+    for r in (json.load(open(cryptof))["spark"]["result"] if CRYPTO and cryptof not in (None, "-") else []):
         k = next(k for k, v in CRYPTO.items() if v == r["symbol"])
         x = r["response"][0]; ts = x.get("timestamp") or []; cl = x.get("indicators", {}).get("quote", [{}])[0].get("close") or []
         o, _ = session_open(ts, cl, True, now); last = x["meta"].get("regularMarketPrice")

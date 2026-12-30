@@ -19,7 +19,7 @@ SPEC = {"corn": ("Corn", "c8", 4), "beans": ("Soybeans", "c8", 3.5), "wheat": ("
         "cocoa": ("Cocoa", 0, 10), "coffee": ("Coffee", 2, 8.5), "sugar": ("Sugar #11", 2, 5), "cotton": ("Cotton", 2, 4.5), "oj": ("Orange Juice", 2, 11),
         "es": ("S&P 500", 2, 4.5), "ym": ("Dow", 0, 3.5), "nq": ("Nasdaq 100", 2, 6),
         "dx": ("Dollar Index", 3, 1), "eur": ("Euro FX", 5, 1.5), "gbp": ("British Pound", 4, 1.2),
-        "btc": ("Bitcoin", 0, 12), "ethc": ("Ethereum", 2, 15),
+        "btc": ("Bitcoin", 0, 12), "ethc": ("Ether", 2, 15),
         "zb": ("30-Yr T-Bond", "b32", 2), "zn": ("10-Yr T-Note", "b32", 1), "zf": ("5-Yr T-Note", "b32", 0.8)}
 COLS = [[("Grains", ["corn", "beans", "wheat", "meal", "soyoil", "rice"]), ("Livestock", ["lc", "fc", "hogs"]),
          ("Softs", ["cocoa", "coffee", "sugar", "cotton", "oj"]), ("Currencies", ["dx", "eur", "gbp"])],

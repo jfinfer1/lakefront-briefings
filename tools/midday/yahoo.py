@@ -29,9 +29,10 @@ R = {
  "cotton": ("CT","NYB","HKNVZ",-1,15), "oj": ("OJ","NYB","FHKNUX",-1,15),
  "dx": ("DX","NYB","HMUZ",0,10), "eur": ("6E","CME","HMUZ",0,10), "gbp": ("6B","CME","HMUZ",0,10),
  "es": ("ES","CME","HMUZ",0,10), "ym": ("YM","CBT","HMUZ",0,10), "nq": ("NQ","CME","HMUZ",0,10),
+ "btc": ("BTC","CME",MC,0,20), "ethc": ("ETH","CME",MC,0,20),  # CME futures, not spot (Jack 12/30)
  "zb": ("ZB","CBT","HMUZ",-1,25), "zn": ("ZN","CBT","HMUZ",-1,25), "zf": ("ZF","CBT","HMUZ",-1,25),
 }
-CRYPTO = {"btc": "BTC-USD", "ethc": "ETH-USD"}
+CRYPTO = {}  # was spot BTC-USD/ETH-USD until 12/30; now CME futures via R
 
 def contract(key, today):
     root, ex, months, off, day = R[key]
