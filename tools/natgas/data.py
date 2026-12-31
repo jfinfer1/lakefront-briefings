@@ -3,7 +3,7 @@
 
 Usage: python3 data.py WNGSR_JSON HISTORY_XLS OUT_DIR
   WNGSR_JSON  = https://ir.eia.gov/ngs/wngsr.json
-  HISTORY_XLS = https://www.eia.gov/dnav/ng/hist_xls/NW2_EPG0_SWO_R48_BCFw.xls
+  HISTORY_XLS = https://ir.eia.gov/ngs/ngshistory.xls (since 12/31/2026; old dnav NW2_EPG0_SWO_R48_BCFw.xls also accepted)
 Writes data.json (headline numbers, regions, weekly series for the chart),
 social.txt and numbers.txt. Exits non-zero if the two EIA files disagree.
 """
@@ -21,12 +21,19 @@ def main(jp, xp, out):
     net, avg5, yoy_pct, avg_pct = c["net_change"], c["5yr-avg"], c["pct-change_yrago"], c["pct-chg_5yr-avg"]
     yr_ago = dict(total["data"])[j["year_ago"]]
 
-    b = xlrd.open_workbook(xp); sh = b.sheet_by_name("Data 1")
-    hist = []
-    for r in range(3, sh.nrows):
-        d, v = sh.row_values(r)[:2]
-        if v == "": continue
-        hist.append((xlrd.xldate.xldate_as_datetime(d, b.datemode).date(), int(v)))
+    b = xlrd.open_workbook(xp); hist = []
+    if "Data 1" in b.sheet_names():      # old dnav file NW2_EPG0_SWO_R48_BCFw.xls (stopped downloading 12/23/2026)
+        sh = b.sheet_by_name("Data 1")
+        for r in range(3, sh.nrows):
+            d, v = sh.row_values(r)[:2]
+            if v == "": continue
+            hist.append((xlrd.xldate.xldate_as_datetime(d, b.datemode).date(), int(v)))
+    else:                                # https://ir.eia.gov/ngs/ngshistory.xls (same host as wngsr.json); col 9 = Lower 48 total
+        sh = b.sheet_by_name("html_report_history")
+        for r in range(sh.nrows):
+            row = sh.row_values(r)
+            if sh.cell_type(r, 0) != xlrd.XL_CELL_DATE or row[9] in ("", None): continue
+            hist.append((xlrd.xldate.xldate_as_datetime(row[0], b.datemode).date(), int(row[9])))
     hist.sort()
     if str(hist[-1][0]) != week or hist[-1][1] != cur:
         fail(f"history last row {hist[-1]} != weekly report {week} {cur}")
