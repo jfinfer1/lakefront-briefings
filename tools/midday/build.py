@@ -67,7 +67,19 @@ if a.note: L += [a.note, ""]
 L.append("lakefrontfutures.com/briefing")
 os.makedirs(a.out, exist_ok=True)
 stem = os.path.join(a.out, f"{a.title.lower().replace(' ', '-')}-{date}")
-txt = stem + ".txt"; open(txt, "w").write(a.caption + "\n")
+# caption = the day's story (Jack 12/31): biggest moves vs each market's own alert threshold, not raw %, so a 3% Bitcoin day doesn't outrank a 4% corn day
+def story():
+    sc = sorted(rows, key=lambda k: -abs(rows[k]["pct"]) / SPEC[k][2])
+    top = [k for k in sc if abs(rows[k]["pct"]) / SPEC[k][2] >= 0.2][:3]
+    grains = [k for k in ("corn", "beans", "wheat") if k in rows]
+    quiet_g = grains and all(abs(rows[k]["pct"]) < 0.5 for k in grains) and not set(top) & set(grains)
+    if not top: return "Quiet morning across futures so far 📊"
+    ph = [f'{rows[k]["short"]} {"up" if rows[k]["up"] else "down"} {abs(rows[k]["pct"]):.1f}%' for k in top]
+    if quiet_g: ph.append("grains quiet")
+    s = ", ".join(ph); s = s[0].upper() + s[1:]
+    return s + (" 📈" if rows[top[0]]["up"] else " 📉")
+cap = a.caption if a.caption != "Lakefront Mid-Day Market Update" else story() + "\n\nLakefront Mid-Day Market Update"
+txt = stem + ".txt"; open(txt, "w").write(cap + "\n")
 open(stem + "-full.txt", "w").write("\n".join(L).strip() + "\n")
 # graphic
 fonts = open(os.path.join(here, "..", "steo", "fonts.css")).read()
